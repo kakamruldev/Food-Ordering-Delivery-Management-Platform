@@ -1,14 +1,14 @@
 # Food Ordering & Delivery Management Platform
 
-A full-stack food ordering and delivery management platform built to demonstrate real-world backend engineering, REST API development, real-time communication, database management, and mobile application development.
+A full-stack, multi-platform food ordering and delivery management system built with **React.js, Node.js, Express.js, TypeScript, PostgreSQL, and Flutter**.
 
-The platform connects customers, restaurants, and delivery agents through a centralized ordering and delivery system.
+The platform connects customers, restaurants, delivery agents, and administrators through a centralized backend system. It provides a responsive web experience, cross-platform mobile applications, secure REST APIs, and real-time order and delivery updates.
 
 ## Table of Contents
 
 1. [Project Overview](#1-project-overview)
-2. [Project Goals](#2-project-goals)
-3. [User Roles](#3-user-roles)
+2. [Project Objectives](#2-project-objectives)
+3. [Applications and User Roles](#3-applications-and-user-roles)
 4. [Core Features](#4-core-features)
 5. [Technology Stack](#5-technology-stack)
 6. [System Architecture](#6-system-architecture)
@@ -17,248 +17,413 @@ The platform connects customers, restaurants, and delivery agents through a cent
 9. [API Standards](#9-api-standards)
 10. [API Endpoint Reference](#10-api-endpoint-reference)
 11. [Order Lifecycle](#11-order-lifecycle)
-12. [Real-Time Features](#12-real-time-features)
+12. [Real-Time Communication](#12-real-time-communication)
 13. [Business Rules](#13-business-rules)
 14. [Environment Variables](#14-environment-variables)
 15. [Installation and Setup](#15-installation-and-setup)
 16. [Testing](#16-testing)
-17. [Future Improvements](#17-future-improvements)
+17. [Deployment](#17-deployment)
+18. [Development Roadmap](#18-development-roadmap)
+19. [Future Improvements](#19-future-improvements)
 
 ---
 
 ## 1. Project Overview
 
-**Food Ordering & Delivery Management** is a multi-role application where customers can discover restaurants, browse menus, place orders, and track deliveries.
+Food Ordering & Delivery Management is a complete food delivery ecosystem consisting of three independent applications connected to one shared backend.
 
-Restaurants can manage menus and incoming orders, while delivery agents can accept delivery assignments and update delivery progress.
+The project is designed to support the complete food ordering process, from restaurant discovery and checkout to food preparation, delivery assignment, and real-time tracking.
 
-**Main modules:**
-- Food ordering and checkout
-- Restaurant and menu management
-- Order lifecycle management
-- Delivery assignment and tracking
-- Real-time notifications
-- Customer reviews and ratings
+### Three Main Development Parts
 
-## 2. Project Goals
+| Application | Technology | Purpose |
+|---|---|---|
+| Web Application | React.js | Customer website, restaurant dashboard, admin dashboard |
+| Backend Application | Node.js, Express.js, TypeScript | APIs, authentication, business logic, database and real-time services |
+| Mobile Application | Flutter | Customer mobile app and delivery-agent app |
 
-- Build a production-oriented REST API using Node.js and TypeScript.
-- Implement secure JWT authentication and role-based authorization.
-- Design a relational database with PostgreSQL.
-- Handle orders and payments using reliable transaction workflows.
-- Implement real-time order updates and delivery tracking.
-- Develop a Flutter mobile application.
-- Practice testing, API documentation, deployment, and error handling.
+### Project Scope
 
-## 3. User Roles
+- Responsive food ordering website
+- Restaurant management dashboard
+- Admin management dashboard
+- Customer mobile application
+- Delivery-agent mobile application
+- Centralized backend and database
+- Real-time order and delivery tracking
 
-| Role | Responsibilities |
-|---|---|
-| Customer | Browse restaurants, order food, pay, and track deliveries |
-| Restaurant | Manage menus, receive orders, and update preparation status |
-| Delivery Agent | Accept assignments and update delivery status |
-| Admin | Manage users, restaurants, orders, and platform operations |
+## 2. Project Objectives
 
-Public registration creates customer accounts only. Restaurant and delivery-agent accounts require an authorized onboarding or approval process. Admin accounts must never be created through public registration.
+- Develop a complete full-stack application using modern technologies.
+- Build scalable and maintainable REST APIs.
+- Implement secure authentication and role-based access control.
+- Design a relational database using PostgreSQL.
+- Build responsive web interfaces using React.js.
+- Develop cross-platform mobile applications using Flutter.
+- Implement real-time communication using Socket.IO.
+- Handle order processing, payment workflows, and delivery management.
+- Apply software engineering practices, testing, and deployment.
+
+## 3. Applications and User Roles
+
+The system supports four main user roles.
+
+| User Role | Web Application | Mobile Application |
+|---|---|---|
+| Customer | Yes | Yes |
+| Restaurant Owner | Yes | Optional |
+| Delivery Agent | No | Yes |
+| Admin | Yes | No |
+
+### Customer
+
+Customers can:
+- Register and log in.
+- Browse restaurants and food menus.
+- Search and filter food items.
+- Manage shopping carts.
+- Place and cancel eligible orders.
+- Make payments.
+- Track order and delivery progress.
+- View order history.
+- Submit reviews and ratings.
+
+### Restaurant Owner
+
+Restaurant owners can:
+- Manage restaurant profiles.
+- Create and manage food categories.
+- Add, update, and remove menu items.
+- Manage food availability.
+- Receive and process orders.
+- Accept or reject incoming orders.
+- Update food preparation status.
+- View sales and order history.
+
+### Delivery Agent
+
+Delivery agents can:
+- Log in to the mobile application.
+- View available delivery assignments.
+- Accept eligible assignments.
+- View pickup and delivery addresses.
+- Update delivery progress.
+- Share live delivery location.
+- View completed deliveries.
+
+### Admin
+
+Administrators can:
+- Manage users and roles.
+- Approve restaurant registrations.
+- Approve delivery-agent accounts.
+- Monitor orders and payments.
+- Manage platform operations.
+- View platform statistics and analytics.
+
+**Account security:** Public registration creates customer accounts only. Restaurant owners and delivery agents must go through an authorized onboarding process. Admin accounts are created through a secure administrative process.
 
 ## 4. Core Features
 
-### Customer
-- Register and log in
-- Browse restaurants and food menus
-- Search and filter food items
-- Add items to cart
-- Place and cancel eligible orders
-- View order history
-- Track order and delivery status
-- Submit reviews and ratings
+### Web Application — React.js
 
-### Restaurant
-- Manage restaurant profile
-- Create, update, and remove menu items
-- Control item availability
-- Receive incoming orders
-- Accept or reject orders
-- Update food preparation status
-- View order history
+**Customer Website**
+- Restaurant discovery and search
+- Food categories and menu browsing
+- Shopping cart and checkout
+- Order history
+- Order tracking
+- Customer profile management
 
-### Delivery Agent
-- View available delivery assignments
-- Accept eligible assignments
-- View pickup and delivery information
-- Update delivery status
-- View completed deliveries
+**Restaurant Dashboard**
+- Restaurant profile management
+- Menu and category management
+- Order management
+- Food availability control
+- Sales overview
 
-### Admin
-- Manage customer, restaurant, and delivery-agent accounts
-- Approve restaurant and delivery-agent accounts
-- Monitor orders and platform activity
-- Manage platform-level operations
+**Admin Dashboard**
+- User management
+- Restaurant approval
+- Delivery-agent management
+- Order monitoring
+- Platform analytics
+
+### Backend — Node.js
+
+- RESTful API architecture
+- JWT authentication
+- Role-based authorization
+- Request validation
+- Restaurant and menu management
+- Cart and order processing
+- Delivery assignment
+- Payment integration
+- Real-time communication
+- Error handling and logging
+
+### Mobile Application — Flutter
+
+**Customer App**
+- Authentication
+- Restaurant browsing
+- Food search
+- Cart and checkout
+- Order management
+- Real-time order tracking
+- Profile management
+
+**Delivery Agent App**
+- Authentication
+- Delivery availability
+- Assignment management
+- Pickup and delivery updates
+- Live location sharing
+- Delivery history
 
 ## 5. Technology Stack
 
 | Layer | Technology | Purpose |
 |---|---|---|
-| Backend | Node.js, Express.js, TypeScript | REST API development |
+| Web Frontend | React.js | Website development |
+| Web Language | TypeScript | Type-safe frontend development |
+| Styling | Tailwind CSS | Responsive UI design |
+| Routing | React Router | Web application navigation |
+| API Management | TanStack Query | Server-state management |
+| HTTP Client | Axios | API communication |
+| Backend Runtime | Node.js | Server-side execution |
+| Backend Framework | Express.js | REST API development |
+| Backend Language | TypeScript | Type-safe backend development |
 | Database | PostgreSQL | Relational data storage |
-| Database Driver | node-postgres (`pg`) | Queries and transactions |
-| Authentication | JWT, bcrypt | Authentication and password security |
+| Database Driver | node-postgres (`pg`) | Database queries and transactions |
+| Authentication | JWT, bcrypt | Secure authentication |
 | Validation | Zod | Request validation |
-| Real-Time | Socket.IO | Live order and delivery updates |
+| Real-Time | Socket.IO | Live communication |
 | API Documentation | Swagger / OpenAPI | API documentation |
-| Testing | Vitest, Supertest | API and integration testing |
-| Mobile App | Flutter, Dart | Cross-platform application |
-| State Management | Riverpod | Application state management |
-| Networking | Dio | API communication |
-| Navigation | GoRouter | Application navigation |
+| Mobile Framework | Flutter | Cross-platform mobile development |
+| Mobile Language | Dart | Mobile application development |
+| State Management | Riverpod | Flutter state management |
+| Networking | Dio | Mobile API communication |
+| Navigation | GoRouter | Flutter navigation |
+| Secure Storage | Flutter Secure Storage | Secure token storage |
+| Push Notifications | Firebase Cloud Messaging | Mobile notifications |
+| Testing | Vitest, Supertest | Backend testing |
+| Version Control | Git, GitHub | Source code management |
+| API Testing | Postman | API testing |
 | Deployment | Render, Neon | Backend hosting and database |
-
-**Development tools:** Git, GitHub, Postman, and VS Code.
 
 ## 6. System Architecture
 
-The application follows a layered backend architecture.
+The platform follows a centralized backend architecture. Both React.js and Flutter communicate with the same backend APIs.
+
+### High-Level Architecture
 
 ```text
-             Flutter Mobile Application
-                         |
-                         v
-                 Express REST API
-                         |
-             Authentication Middleware
-                         |
-                  Route Layer
-                         |
-                 Controller Layer
-                         |
-                  Service Layer
-                         |
-                 Repository Layer
-                         |
-                         v
-                   PostgreSQL
+                 FOOD ORDERING PLATFORM
+                          |
+          +---------------+---------------+
+          |                               |
+          v                               v
+    REACT.JS WEBSITE                 FLUTTER APP
+          |                               |
+    +-----+------+                 +------+------+
+    |     |      |                 |             |
+ Customer Restaurant Admin     Customer    Delivery
+ Website Dashboard Dashboard    App         App
+    |     |      |                 |             |
+    +-----+------+                 +------+------+
+          |                               |
+          +---------------+---------------+
+                          |
+                          v
+                 NODE.JS BACKEND
+                 EXPRESS + TYPESCRIPT
+                          |
+          +---------------+---------------+
+          |               |               |
+          v               v               v
+     REST APIs       SOCKET.IO       MIDDLEWARES
+          |          REAL-TIME       Auth / RBAC
+          |          EVENTS          Validation
+          |                          Error Handling
+          +---------------+---------------+
+                          |
+                          v
+                     POSTGRESQL
 ```
 
-Real-time communication:
+### Backend Architecture
+
+The backend uses a modular, layered architecture:
 
 ```text
-Flutter Application <---- Socket.IO ----> Backend
-                                             |
-                                             v
-                                      Order Services
-                                             |
-                                             v
-                                         Database
+Routes
+  |
+  v
+Middleware
+  |
+  v
+Controllers
+  |
+  v
+Services
+  |
+  v
+Repositories
+  |
+  v
+PostgreSQL
 ```
+
+**Architecture responsibilities:**
+
+- Routes: Define API endpoints.
+- Middleware: Authentication, authorization, and validation.
+- Controllers: Handle HTTP requests and responses.
+- Services: Implement business logic.
+- Repositories: Execute database operations.
+- Database: Store application data.
 
 ## 7. Database Design
 
-The database uses PostgreSQL with UUID primary keys, foreign keys, constraints, and indexes.
+The application uses PostgreSQL as its primary relational database.
 
-### Main Tables
+### Main Database Tables
 
-| Table | Purpose |
+| Table | Description |
 |---|---|
 | users | Customer, restaurant-owner, delivery-agent, and admin accounts |
 | restaurants | Restaurant information and approval status |
-| menu_categories | Restaurant menu categories |
+| menu_categories | Food categories |
 | menu_items | Food details, prices, and availability |
-| carts | Customer shopping carts |
-| cart_items | Items stored in carts |
-| orders | Order information and lifecycle status |
-| order_items | Food items and price snapshots for each order |
-| delivery_assignments | Delivery agent assignment and delivery status |
-| payments | Payment transactions and payment status |
-| reviews | Customer ratings and feedback |
 | addresses | Customer delivery addresses |
+| carts | Customer shopping carts |
+| cart_items | Items inside shopping carts |
+| orders | Order information and status |
+| order_items | Food items belonging to an order |
+| delivery_assignments | Delivery-agent assignment information |
+| payments | Payment transaction information |
+| reviews | Customer ratings and feedback |
 
 ### Main Relationships
 
-- One restaurant can have multiple menu categories and menu items.
+- One restaurant can have multiple menu categories.
+- One restaurant can have multiple menu items.
 - One customer can create multiple orders.
 - One order can contain multiple order items.
 - One order can have a delivery assignment.
 - One delivery agent can complete multiple assignments.
 - One order can have associated payment information.
-- Customers can review completed orders.
+- Customers can review eligible completed orders.
 
-**Important database rules:**
+### Database Best Practices
+
+- Use UUID primary keys.
+- Use foreign keys for relational integrity.
 - Use `NUMERIC` for monetary values.
-- Use foreign keys to maintain relationships.
-- Store order-item price snapshots so historical orders remain accurate.
-- Use database transactions for order creation and payment-related changes.
-- Add indexes to frequently queried columns.
+- Use appropriate indexes for frequently queried columns.
+- Use database transactions for order creation.
+- Store order-item price snapshots.
+- Use constraints to prevent invalid data.
 
 ## 8. Project Structure
 
-### Backend
+The project uses a monorepo-style structure to maintain all three applications in one repository.
 
 ```text
-backend/
-├── src/
-│   ├── config/
-│   ├── database/
-│   ├── middlewares/
-│   ├── modules/
-│   │   ├── auth/
-│   │   ├── users/
-│   │   ├── restaurants/
-│   │   ├── menu/
-│   │   ├── carts/
-│   │   ├── orders/
-│   │   ├── deliveries/
-│   │   ├── payments/
-│   │   └── reviews/
-│   ├── sockets/
-│   ├── utils/
-│   ├── app.ts
-│   └── server.ts
-├── tests/
-├── .env.example
-├── package.json
-└── tsconfig.json
-```
-
-### Flutter
-
-```text
-frontend/
-├── lib/
-│   ├── core/
-│   ├── config/
-│   ├── data/
-│   ├── features/
-│   │   ├── auth/
-│   │   ├── restaurants/
-│   │   ├── menu/
-│   │   ├── cart/
-│   │   ├── orders/
-│   │   ├── tracking/
-│   │   └── profile/
-│   ├── routes/
-│   └── main.dart
-└── pubspec.yaml
+food-ordering-delivery-management/
+│
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── database/
+│   │   ├── middlewares/
+│   │   ├── modules/
+│   │   │   ├── auth/
+│   │   │   ├── users/
+│   │   │   ├── restaurants/
+│   │   │   ├── menu/
+│   │   │   ├── carts/
+│   │   │   ├── orders/
+│   │   │   ├── deliveries/
+│   │   │   ├── payments/
+│   │   │   └── reviews/
+│   │   ├── sockets/
+│   │   ├── utils/
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── tests/
+│   ├── .env.example
+│   └── package.json
+│
+├── web/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── layouts/
+│   │   ├── pages/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── restaurants/
+│   │   │   ├── menu/
+│   │   │   ├── cart/
+│   │   │   ├── orders/
+│   │   │   ├── dashboard/
+│   │   │   └── admin/
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   ├── routes/
+│   │   ├── types/
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   └── package.json
+│
+├── mobile/
+│   ├── lib/
+│   │   ├── core/
+│   │   ├── config/
+│   │   ├── data/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── restaurants/
+│   │   │   ├── menu/
+│   │   │   ├── cart/
+│   │   │   ├── orders/
+│   │   │   ├── tracking/
+│   │   │   ├── deliveries/
+│   │   │   └── profile/
+│   │   ├── routes/
+│   │   └── main.dart
+│   ├── test/
+│   └── pubspec.yaml
+│
+├── docs/
+│   ├── architecture.md
+│   ├── database-design.md
+│   └── api-documentation.md
+│
+├── .gitignore
+└── README.md
 ```
 
 ## 9. API Standards
 
-**Base URL**
+### Base URL
 
 ```text
 http://localhost:5000/api/v1
 ```
 
-**Authentication**
+### Authentication
 
-Protected endpoints use:
+Protected endpoints use JWT bearer authentication.
 
 ```http
 Authorization: Bearer <ACCESS_TOKEN>
 ```
 
-**Response format**
-
-Successful response:
+### Standard Success Response
 
 ```json
 {
@@ -268,7 +433,7 @@ Successful response:
 }
 ```
 
-Error response:
+### Standard Error Response
 
 ```json
 {
@@ -278,9 +443,9 @@ Error response:
 }
 ```
 
-**HTTP status codes**
+### HTTP Status Codes
 
-| Code | Meaning |
+| Status | Description |
 |---|---|
 | 200 | Successful request |
 | 201 | Resource created |
@@ -291,15 +456,21 @@ Error response:
 | 409 | Conflict |
 | 500 | Internal server error |
 
-Use UUIDs for resource identifiers, ISO 8601 timestamps for dates, Zod for input validation, and parameterized SQL queries.
+Use ISO 8601 timestamps, UUID identifiers, parameterized SQL queries, and server-side validation.
 
 ## 10. API Endpoint Reference
 
 All endpoints use the `/api/v1` prefix.
 
-### Authentication APIs
+### Authentication
 
-**1. Register Customer**
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/auth/register` | Public |
+| POST | `/auth/login` | Public |
+| GET | `/auth/me` | Authenticated |
+
+**Register customer**
 
 `POST /auth/register`
 
@@ -311,9 +482,7 @@ All endpoints use the `/api/v1` prefix.
 }
 ```
 
-Access: Public. The server assigns the customer role.
-
-**2. Login**
+**Login**
 
 `POST /auth/login`
 
@@ -324,86 +493,68 @@ Access: Public. The server assigns the customer role.
 }
 ```
 
-Access: Public.
-
-**3. Get Current User**
+**Get current user**
 
 `GET /auth/me`
 
 Access: Authenticated users.
 
-Example response:
+### User Profile
+
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/users/profile` | Authenticated |
+| PATCH | `/users/profile` | Authenticated |
+
+**Update profile**
+
+`PATCH /users/profile`
 
 ```json
 {
-  "success": true,
-  "message": "Profile retrieved",
-  "data": {
-    "id": "USER_UUID",
-    "name": "Kamrul Hasan",
-    "email": "kamrul@example.com",
-    "role": "customer"
-  }
+  "name": "Kamrul Hasan",
+  "phone": "+8801700000000"
 }
 ```
 
-### Restaurant APIs
+### Restaurants
 
-**4. Create Restaurant**
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/restaurants` | Restaurant owner |
+| GET | `/restaurants` | Public |
+| GET | `/restaurants/:id` | Public |
+| PATCH | `/restaurants/:id` | Owner/Admin |
+| DELETE | `/restaurants/:id` | Owner/Admin |
+
+**Create restaurant**
 
 `POST /restaurants`
 
 ```json
 {
   "name": "Food Corner",
-  "description": "Fresh and delicious meals",
+  "description": "Fresh and delicious food",
   "address": "Uttara, Dhaka",
   "phone": "+8801700000000"
 }
 ```
 
-Access: Authorized restaurant owner or admin. New restaurants require approval before becoming publicly available.
+**Search restaurants**
 
-**5. Get Restaurants**
+`GET /restaurants?page=1&limit=10&search=burger`
 
-`GET /restaurants?page=1&limit=10`
+### Menu Management
 
-Access: Public.
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/restaurants/:restaurantId/menu` | Restaurant owner |
+| GET | `/restaurants/:restaurantId/menu` | Public |
+| GET | `/menu/:id` | Public |
+| PATCH | `/menu/:id` | Restaurant owner |
+| DELETE | `/menu/:id` | Restaurant owner |
 
-**6. Get Restaurant Details**
-
-`GET /restaurants/:id`
-
-Example:
-
-```http
-GET /api/v1/restaurants/RESTAURANT_UUID
-```
-
-Access: Public.
-
-**7. Update Restaurant**
-
-`PATCH /restaurants/:id`
-
-```json
-{
-  "name": "Food Corner Premium",
-  "description": "Quality meals and fast service"
-}
-```
-
-Access: Restaurant owner or admin, subject to authorization.
-
-**8. Delete Restaurant**
-
-`DELETE /restaurants/:id`
-
-Access: Admin or authorized owner under the platform's deletion policy.
-
-### Menu APIs
-
-**9. Create Menu Item**
+**Create menu item**
 
 `POST /restaurants/:restaurantId/menu`
 
@@ -417,43 +568,27 @@ Access: Admin or authorized owner under the platform's deletion policy.
 }
 ```
 
-Access: Restaurant owner.
-
-**10. Get Restaurant Menu**
-
-`GET /restaurants/:restaurantId/menu`
-
-Access: Public.
-
-**11. Get Menu Item Details**
-
-`GET /menu/:id`
-
-Access: Public.
-
-**12. Update Menu Item**
+**Update menu item**
 
 `PATCH /menu/:id`
 
 ```json
 {
-  "name": "Double Chicken Burger",
-  "price": 320,
-  "is_available": true
+  "price": 280,
+  "is_available": false
 }
 ```
 
-Access: Restaurant owner.
+### Cart Management
 
-**13. Delete Menu Item**
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/cart/items` | Customer |
+| GET | `/cart` | Customer |
+| PATCH | `/cart/items/:id` | Cart owner |
+| DELETE | `/cart/items/:id` | Cart owner |
 
-`DELETE /menu/:id`
-
-Access: Restaurant owner.
-
-### Cart APIs
-
-**14. Add Item to Cart**
+**Add item to cart**
 
 `POST /cart/items`
 
@@ -464,15 +599,7 @@ Access: Restaurant owner.
 }
 ```
 
-Access: Customer.
-
-**15. Get Cart**
-
-`GET /cart`
-
-Access: Customer.
-
-**16. Update Cart Item**
+**Update cart item**
 
 `PATCH /cart/items/:id`
 
@@ -482,17 +609,17 @@ Access: Customer.
 }
 ```
 
-Access: Cart owner.
+### Order Management
 
-**17. Remove Cart Item**
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/orders` | Customer |
+| GET | `/orders` | Authenticated, role-filtered |
+| GET | `/orders/:id` | Authorized participants |
+| PATCH | `/orders/:id/status` | Restaurant owner/Admin |
+| PATCH | `/orders/:id/cancel` | Customer/authorized staff |
 
-`DELETE /cart/items/:id`
-
-Access: Cart owner.
-
-### Order APIs
-
-**18. Create Order**
+**Create order**
 
 `POST /orders`
 
@@ -504,23 +631,9 @@ Access: Cart owner.
 }
 ```
 
-Access: Customer.
+The backend calculates item prices, subtotal, delivery fees, and total amount. Never trust prices submitted by the client.
 
-The server calculates item prices, subtotal, delivery fee, and total amount. It must not trust client-supplied prices or totals.
-
-**19. Get Customer Orders**
-
-`GET /orders?page=1&limit=10`
-
-Access: Customer. Returns the authenticated customer's orders.
-
-**20. Get Order Details**
-
-`GET /orders/:id`
-
-Access: Customer who owns the order, the relevant restaurant, assigned delivery agent, or admin according to permissions.
-
-**21. Update Order Status**
+**Update order status**
 
 `PATCH /orders/:id/status`
 
@@ -530,9 +643,7 @@ Access: Customer who owns the order, the relevant restaurant, assigned delivery 
 }
 ```
 
-Access: Restaurant owner or admin, subject to valid status transitions.
-
-**22. Cancel Order**
+**Cancel order**
 
 `PATCH /orders/:id/cancel`
 
@@ -542,29 +653,17 @@ Access: Restaurant owner or admin, subject to valid status transitions.
 }
 ```
 
-Access: Customer or authorized restaurant/admin, according to cancellation rules.
+### Delivery Management
 
-### Delivery APIs
+| Method | Endpoint | Access |
+|---|---|---|
+| GET | `/deliveries/available` | Approved delivery agent |
+| GET | `/deliveries/my` | Delivery agent |
+| POST | `/deliveries/:id/accept` | Delivery agent |
+| PATCH | `/deliveries/:id/status` | Assigned agent |
+| PATCH | `/deliveries/:id/location` | Assigned agent |
 
-**23. Get Available Deliveries**
-
-`GET /deliveries/available`
-
-Access: Approved delivery agent.
-
-**24. Accept Delivery**
-
-`POST /deliveries/:id/accept`
-
-Example:
-
-```http
-POST /api/v1/deliveries/DELIVERY_UUID/accept
-```
-
-Access: Approved delivery agent.
-
-**25. Update Delivery Status**
+**Update delivery status**
 
 `PATCH /deliveries/:id/status`
 
@@ -574,23 +673,26 @@ Access: Approved delivery agent.
 }
 ```
 
-Access: Assigned delivery agent.
+**Update delivery location**
 
-Allowed progression:
+`PATCH /deliveries/:id/location`
 
-```text
-assigned -> accepted -> picked_up -> delivered
+```json
+{
+  "latitude": 23.8759,
+  "longitude": 90.3795
+}
 ```
 
-**26. Get Assigned Deliveries**
+### Payment Management
 
-`GET /deliveries/my`
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/payments` | Order owner |
+| GET | `/payments/:id` | Order owner/Admin |
+| POST | `/payments/webhook` | Payment provider |
 
-Access: Delivery agent.
-
-### Payment APIs
-
-**27. Create Payment**
+**Create payment**
 
 `POST /payments`
 
@@ -601,19 +703,16 @@ Access: Delivery agent.
 }
 ```
 
-Access: Order owner.
+Payment confirmation must be verified through a trusted payment-provider webhook. A client-side success response is not proof of payment.
 
-For online payments, the backend must create the payment session through the payment provider. Never trust a client request as proof of payment.
+### Reviews
 
-**28. Get Payment Details**
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/orders/:orderId/reviews` | Eligible customer |
+| GET | `/restaurants/:restaurantId/reviews` | Public |
 
-`GET /payments/:id`
-
-Access: Order owner or admin.
-
-### Review APIs
-
-**29. Create Review**
+**Create review**
 
 `POST /orders/:orderId/reviews`
 
@@ -624,99 +723,86 @@ Access: Order owner or admin.
 }
 ```
 
-Access: Customer with an eligible completed order.
-
-**30. Get Restaurant Reviews**
-
-`GET /restaurants/:restaurantId/reviews`
-
-Access: Public.
+These endpoint definitions are the planned API contract. Implement authorization, validation, pagination, and response handling consistently across the endpoints.
 
 ## 11. Order Lifecycle
 
-Orders follow a controlled status workflow.
+The order lifecycle is controlled by the backend.
 
 ```text
-pending
-   |
-   v
-confirmed
-   |
-   v
-preparing
-   |
-   v
-ready_for_pickup
-   |
-   v
-picked_up
-   |
-   v
-delivered
+        PENDING
+           |
+           v
+       CONFIRMED
+           |
+           v
+       PREPARING
+           |
+           v
+    READY_FOR_PICKUP
+           |
+           v
+        PICKED_UP
+           |
+           v
+        DELIVERED
 ```
 
 Additional terminal states:
 
 ```text
-rejected
-cancelled
+REJECTED
+CANCELLED
 ```
 
-The backend must validate every status transition and prevent unauthorized updates.
+The backend validates all status transitions and prevents unauthorized changes.
 
-## 12. Real-Time Features
+## 12. Real-Time Communication
 
-Socket.IO provides live communication between the backend and connected clients.
+Socket.IO provides real-time communication between the backend, React.js website, and Flutter applications.
 
-**Customer receives:**
-- Order confirmation
-- Restaurant preparation updates
-- Delivery assignment updates
-- Delivery status changes
-- Live delivery location updates
+### Socket Events
 
-**Restaurant receives:**
-- New order notifications
-- Order cancellation notifications
-- Customer order updates
-
-**Delivery agent receives:**
-- New delivery assignment notifications
-- Pickup and delivery information
-- Relevant order updates
-
-Example event names:
-
-| Event | Purpose |
+| Event | Description |
 |---|---|
 | `order:created` | New order notification |
-| `order:status_updated` | Order status change |
-| `delivery:assigned` | Delivery assignment |
-| `delivery:status_updated` | Delivery progress |
-| `delivery:location_updated` | Live location update |
+| `order:status_updated` | Order status changed |
+| `delivery:assigned` | Delivery assignment notification |
+| `delivery:status_updated` | Delivery progress update |
+| `delivery:location_updated` | Delivery-agent location update |
 
-Socket events must be authorized using the authenticated user and resource permissions. Customers should only receive updates for their own orders.
+### Real-Time Workflow
+
+1. Customer places an order.
+2. Restaurant receives a new-order notification.
+3. Restaurant accepts and prepares the order.
+4. Customer receives status updates.
+5. Delivery agent receives an assignment.
+6. Delivery agent accepts and picks up the order.
+7. Customer receives delivery location updates.
+8. Delivery agent completes the delivery.
+
+Socket connections and room subscriptions must be authenticated and authorized. Users must only receive updates for resources they are permitted to access.
 
 ## 13. Business Rules
 
-1. Customers can only create and manage their own orders.
-2. Only approved restaurants can accept orders.
-3. Only restaurant owners can manage their restaurant menus.
+1. Customers can only access their own personal information and orders.
+2. Restaurant owners can manage only their authorized restaurants.
+3. Only approved restaurants can receive orders.
 4. Menu prices must be calculated on the server.
-5. An order cannot contain unavailable menu items.
-6. Cart items should belong to the same restaurant for a single checkout.
+5. Orders cannot contain unavailable food items.
+6. A checkout must use items from one restaurant.
 7. Order creation must use a database transaction.
-8. Inventory or availability checks must be protected against concurrent requests.
-9. A delivery assignment must not be accepted by multiple agents.
-10. Only the assigned delivery agent can update delivery progress.
-11. Customers can cancel orders only when the order is in an eligible state.
-12. Reviews should be allowed only for eligible completed orders.
-13. Payment status must be verified through a trusted payment-provider callback or webhook.
-14. All protected operations must enforce role and ownership checks.
+8. Delivery assignments must prevent multiple agents from accepting the same assignment.
+9. Only assigned delivery agents can update delivery progress.
+10. Customers can cancel orders only in eligible states.
+11. Reviews are allowed only for eligible completed orders.
+12. Payment status must be verified through trusted payment-provider callbacks.
+13. Every protected API must enforce authentication, role, and ownership checks.
 
 ## 14. Environment Variables
 
-Create a `.env` file in the backend root directory.
+Create a `.env` file inside the backend directory.
 
 ```env
 PORT=5000
@@ -727,30 +813,40 @@ DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_secure_jwt_secret
 JWT_EXPIRES_IN=7d
 
-CLIENT_URL=http://localhost:3000
+CLIENT_URL=http://localhost:5173
 
-# Configure these when integrating a payment provider
 PAYMENT_SECRET_KEY=
 PAYMENT_WEBHOOK_SECRET=
 ```
 
-Never commit `.env` files or production secrets to GitHub.
+For the web application, configure:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api/v1
+VITE_SOCKET_URL=http://localhost:5000
+```
+
+For Flutter, configure environment-specific API and Socket.IO base URLs through an appropriate application configuration mechanism.
+
+Never commit secret credentials or production `.env` files to GitHub.
 
 ## 15. Installation and Setup
 
 ### Prerequisites
 
-- Node.js
-- npm
+- Node.js and npm
 - PostgreSQL
-- Git
 - Flutter SDK
+- Git
+- Android Studio or an appropriate mobile development environment
+- VS Code
 - Postman
 
 ### Clone Repository
 
 ```bash
 git clone https://github.com/kakamruldev/food-ordering-delivery-management.git
+
 cd food-ordering-delivery-management
 ```
 
@@ -758,116 +854,183 @@ cd food-ordering-delivery-management
 
 ```bash
 cd backend
+
 npm install
 ```
 
-Configure the `.env` file and initialize the database schema.
+Configure `.env`, initialize the PostgreSQL database, and apply database migrations.
 
-Run the development server:
+Start development server:
 
 ```bash
 npm run dev
 ```
 
-Build the project:
+Build:
 
 ```bash
 npm run build
 ```
 
-Run production build:
+Start production server:
 
 ```bash
 npm start
 ```
 
+### React.js Setup
+
+```bash
+cd web
+
+npm install
+```
+
+Create the web application's `.env` file and configure the API URL.
+
+Start development server:
+
+```bash
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+```
+
 ### Flutter Setup
 
 ```bash
-cd frontend
+cd mobile
+
 flutter pub get
+```
+
+Run the mobile application:
+
+```bash
 flutter run
 ```
 
-Update the API base URL according to the environment and device being used.
+Run Flutter tests:
+
+```bash
+flutter test
+```
+
+**Development note:** When testing on a physical phone, use a backend address reachable from that device rather than assuming `localhost` points to your development computer.
 
 ## 16. Testing
 
-The backend should include unit, integration, and API tests.
+### Backend Testing
 
-**Authentication**
-- Customer registration
-- Login with valid credentials
-- Invalid credentials
-- Expired or missing token
-- Role-based authorization
-
-**Restaurant and Menu**
-- Restaurant creation and approval
-- Menu item creation and updates
-- Restaurant ownership validation
-- Menu availability
-
-**Orders**
-- Successful checkout
-- Empty cart rejection
-- Invalid item rejection
-- Price calculation
-- Concurrent checkout handling
-- Cancellation rules
-- Order status transitions
-
-**Delivery**
+- Authentication and authorization
+- Restaurant ownership
+- Menu management
+- Cart validation
+- Order creation and transactions
+- Payment verification
 - Delivery assignment
-- Duplicate assignment prevention
-- Unauthorized status updates
-- Delivery completion
+- Order status transitions
+- Real-time event authorization
 
-**Payments**
-- Payment creation
-- Failed payment
-- Webhook verification
-- Duplicate webhook handling
+### React.js Testing
 
-## 17. Future Improvements
+- Authentication flows
+- Protected routes
+- Restaurant browsing
+- Cart and checkout
+- Dashboard permissions
+- API loading and error states
+- Responsive layouts
 
-- Google Maps integration for delivery tracking
-- Push notifications with Firebase Cloud Messaging
-- Online payments through a payment gateway
-- Restaurant analytics dashboard
-- Coupon and discount management
-- Advanced restaurant search and filtering
-- Delivery fee calculation based on distance
-- Food recommendation system
-- Docker and CI/CD pipeline
-- Admin web dashboard
+### Flutter Testing
 
----
+- Authentication
+- API integration
+- State management
+- Cart and checkout
+- Order tracking
+- Delivery assignment
+- Real-time updates
 
-## Project Development Roadmap
+## 17. Deployment
 
-| Phase | Deliverable |
+| Application | Suggested Hosting |
 |---|---|
-| Phase 1 | Database design and backend setup |
-| Phase 2 | Authentication and role-based access |
-| Phase 3 | Restaurant and menu APIs |
-| Phase 4 | Cart and order management |
-| Phase 5 | Delivery assignment and status management |
-| Phase 6 | Real-time communication |
-| Phase 7 | Payment and review modules |
-| Phase 8 | Flutter application |
-| Phase 9 | Testing, deployment, and documentation |
+| React.js Website | Vercel |
+| Node.js Backend | Render |
+| PostgreSQL | Neon |
+| Flutter Android App | Google Play Store |
+| Flutter iOS App | Apple App Store |
 
-## Resume Project Description
+Deployment should include:
 
-**Food Ordering & Delivery Management Platform**
+- Production environment variables
+- Database migrations
+- HTTPS
+- CORS configuration
+- Secure authentication
+- Error logging
+- API health checks
+- Automated tests
+- CI/CD pipeline
 
-Designed and developed a multi-role food ordering and delivery management platform using Node.js, Express.js, TypeScript, PostgreSQL, Socket.IO, and Flutter. Implemented secure authentication, restaurant and menu management, transaction-based order processing, delivery assignment, and real-time order tracking.
+## 18. Development Roadmap
 
-*Add performance metrics, deployment details, and completed feature claims only after implementing and verifying them.*
+| Phase | Development Task |
+|---|---|
+| 1 | Project planning and database design |
+| 2 | Backend setup and database integration |
+| 3 | Authentication and role-based authorization |
+| 4 | Restaurant and menu APIs |
+| 5 | Cart and order management |
+| 6 | Delivery and payment modules |
+| 7 | Real-time communication |
+| 8 | React.js customer website |
+| 9 | React.js restaurant dashboard |
+| 10 | React.js admin dashboard |
+| 11 | Flutter customer application |
+| 12 | Flutter delivery-agent application |
+| 13 | Full application integration |
+| 14 | Testing and deployment |
+
+## 19. Future Improvements
+
+- Google Maps integration
+- Live delivery-agent location tracking
+- Firebase push notifications
+- Online payment gateway integration
+- Coupon and discount management
+- Restaurant analytics
+- Delivery fee calculation by distance
+- Advanced search and recommendations
+- Docker containerization
+- CI/CD automation
+- Automated monitoring and logging
 
 ---
 
-**Repository:** [Food Ordering & Delivery Management](https://github.com/kakamruldev/food-ordering-delivery-management)
+## Project Summary
+
+**Food Ordering & Delivery Management Platform** demonstrates full-stack development across three application layers.
+
+| Development Area | Technology |
+|---|---|
+| Frontend Web | React.js, TypeScript |
+| Backend | Node.js, Express.js, TypeScript |
+| Database | PostgreSQL |
+| Mobile Application | Flutter, Dart |
+| Real-Time Communication | Socket.IO |
+
+The React.js website and Flutter applications share a centralized backend, ensuring consistent business logic, data management, authentication, and real-time updates.
+
+### Repository
+
+**Project:** Food Ordering & Delivery Management Platform
+
+**GitHub:** [kakamruldev](https://github.com/kakamruldev)
 
 **Status:** In Development

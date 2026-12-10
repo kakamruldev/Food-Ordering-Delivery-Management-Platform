@@ -285,46 +285,446 @@ PostgreSQL
 - Database: Store application data.
 
 ## 7. Database Design
+The application uses **PostgreSQL** as its primary relational database. The database is designed to support customers, restaurant owners, delivery agents, and administrators through a centralized data management system.
 
-The application uses PostgreSQL as its primary relational database.
+### 7.1 Database Design Standards
 
-### Main Database Tables
+The following standards apply throughout the database:
 
-| Table | Description |
+| Standard | Implementation |
 |---|---|
-| users | Customer, restaurant-owner, delivery-agent, and admin accounts |
-| restaurants | Restaurant information and approval status |
-| menu_categories | Food categories |
-| menu_items | Food details, prices, and availability |
-| addresses | Customer delivery addresses |
-| carts | Customer shopping carts |
-| cart_items | Items inside shopping carts |
-| orders | Order information and status |
-| order_items | Food items belonging to an order |
-| delivery_assignments | Delivery-agent assignment information |
-| payments | Payment transaction information |
-| reviews | Customer ratings and feedback |
+| Primary Keys | UUID |
+| Foreign Keys | UUID with appropriate referential actions |
+| Monetary Values | NUMERIC(12,2) |
+| Phone Numbers | VARCHAR(20) |
+| Email Addresses | VARCHAR(255), UNIQUE where applicable |
+| Passwords | VARCHAR(255), bcrypt hashed |
+| Timestamps | TIMESTAMPTZ |
+| Boolean Values | BOOLEAN |
+| Text Data | VARCHAR or TEXT |
+| SQL Security | Parameterized queries |
+| Data Integrity | NOT NULL, UNIQUE, CHECK and FOREIGN KEY constraints |
 
-### Main Relationships
+### 7.2 Main Database Tables
 
-- One restaurant can have multiple menu categories.
-- One restaurant can have multiple menu items.
-- One customer can create multiple orders.
-- One order can contain multiple order items.
-- One order can have a delivery assignment.
-- One delivery agent can complete multiple assignments.
-- One order can have associated payment information.
-- Customers can review eligible completed orders.
+The platform contains 12 core database tables and 3 supporting tables for delivery operations and order tracking.
 
-### Database Best Practices
+#### 1. users
 
-- Use UUID primary keys.
-- Use foreign keys for relational integrity.
-- Use `NUMERIC` for monetary values.
-- Use appropriate indexes for frequently queried columns.
-- Use database transactions for order creation.
-- Store order-item price snapshots.
-- Use constraints to prevent invalid data.
+Stores all user accounts across the platform.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Unique user identifier |
+| name | VARCHAR(150) | User's full name |
+| email | VARCHAR(255) UNIQUE | User's email address |
+| password_hash | VARCHAR(255) | Bcrypt hashed password |
+| phone | VARCHAR(20) | Personal contact number |
+| role | VARCHAR(30) | customer, restaurant_owner, delivery_agent, admin |
+| is_active | BOOLEAN | Account activation status |
+| created_at | TIMESTAMPTZ | Account creation time |
+| updated_at | TIMESTAMPTZ | Last profile update |
+
+**Important:** Public registration creates customer accounts only. Restaurant owners and delivery agents require authorized onboarding. Admin accounts are created through a secure administrative process.
+
+#### 2. restaurants
+
+Stores restaurant profiles and business information.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Unique restaurant identifier |
+| owner_id | UUID (FK → users.id) | Restaurant owner |
+| name | VARCHAR(200) | Restaurant name |
+| description | TEXT | Restaurant description |
+| image_url | TEXT | Restaurant image |
+| phone | VARCHAR(20) | Restaurant contact number |
+| email | VARCHAR(255) | Restaurant email |
+| address | TEXT | Restaurant address |
+| city | VARCHAR(100) | Restaurant city |
+| is_approved | BOOLEAN | Admin approval status |
+| is_open | BOOLEAN | Restaurant availability |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+#### 3. menu_categories
+
+Stores food categories belonging to restaurants.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Category identifier |
+| restaurant_id | UUID (FK → restaurants.id) | Associated restaurant |
+| name | VARCHAR(100) | Category name |
+| description | TEXT | Category description |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+Examples: Burgers, Pizza, Drinks, Desserts and Fast Food.
+
+A restaurant can have multiple menu categories.
+
+#### 4. menu_items
+
+Stores individual food items and their information.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Menu item identifier |
+| restaurant_id | UUID (FK → restaurants.id) | Associated restaurant |
+| category_id | UUID (FK → menu_categories.id) | Food category |
+| name | VARCHAR(200) | Food name |
+| description | TEXT | Food description |
+| image_url | TEXT | Food image |
+| price | NUMERIC(12,2) | Current food price |
+| is_available | BOOLEAN | Food availability |
+| preparation_time | INTEGER | Estimated preparation time in minutes |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+#### 5. addresses
+
+Stores customer delivery addresses.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Address identifier |
+| user_id | UUID (FK → users.id) | Address owner |
+| label | VARCHAR(50) | Home, Office, Other |
+| recipient_name | VARCHAR(150) | Delivery recipient name |
+| phone | VARCHAR(20) | Recipient contact number |
+| address_line | TEXT | Full delivery address |
+| city | VARCHAR(100) | City |
+| postal_code | VARCHAR(20) | Postal code |
+| latitude | NUMERIC(10,7) | Delivery latitude |
+| longitude | NUMERIC(10,7) | Delivery longitude |
+| is_default | BOOLEAN | Default delivery address |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+Customers can save multiple delivery addresses.
+
+#### 6. carts
+
+Stores customer shopping carts.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Cart identifier |
+| customer_id | UUID (FK → users.id) | Cart owner |
+| restaurant_id | UUID (FK → restaurants.id) | Associated restaurant |
+| status | VARCHAR(20) | active, converted, abandoned |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+**Business rule:** A customer can have only one active cart at a time. Each active cart belongs to one restaurant.
+
+#### 7. cart_items
+
+Stores food items added to a shopping cart.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Cart item identifier |
+| cart_id | UUID (FK → carts.id) | Associated cart |
+| menu_item_id | UUID (FK → menu_items.id) | Selected food item |
+| quantity | INTEGER | Selected quantity |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+A unique constraint on (cart_id, menu_item_id) prevents duplicate rows for the same item in a cart. Adding the same item increases its quantity.
+
+#### 8. orders
+
+Stores customer orders and their complete transaction information.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Order identifier |
+| order_number | VARCHAR(50) UNIQUE | Human-readable order number |
+| customer_id | UUID (FK → users.id) | Customer who placed the order |
+| restaurant_id | UUID (FK → restaurants.id) | Associated restaurant |
+| address_id | UUID (FK → addresses.id) | Selected delivery address |
+| status | VARCHAR(30) | Order processing status |
+| payment_status | VARCHAR(20) | Payment status |
+| subtotal | NUMERIC(12,2) | Food subtotal |
+| delivery_fee | NUMERIC(12,2) | Delivery charge |
+| tax | NUMERIC(12,2) | Applicable tax |
+| total_amount | NUMERIC(12,2) | Final order amount |
+| delivery_address | TEXT | Delivery address snapshot |
+| delivery_phone | VARCHAR(20) | Delivery contact snapshot |
+| special_instructions | TEXT | Customer delivery instructions |
+| placed_at | TIMESTAMPTZ | Order placement time |
+| delivered_at | TIMESTAMPTZ | Delivery completion time |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+**Order status values:**
+- pending
+- confirmed
+- preparing
+- ready_for_pickup
+- out_for_delivery
+- delivered
+- cancelled
+
+**Payment status values:**
+- pending
+- paid
+- failed
+- refunded
+
+The delivery address and phone number are stored as snapshots so that historical orders retain their original delivery information even when customers update their profiles or addresses.
+
+#### 9. order_items
+
+Stores individual food items belonging to an order.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Order item identifier |
+| order_id | UUID (FK → orders.id) | Associated order |
+| menu_item_id | UUID (FK → menu_items.id) | Original menu item |
+| item_name | VARCHAR(200) | Food name snapshot |
+| item_price | NUMERIC(12,2) | Price at purchase time |
+| quantity | INTEGER | Ordered quantity |
+| subtotal | NUMERIC(12,2) | Item price × quantity |
+| created_at | TIMESTAMPTZ | Creation time |
+
+**Important:** Store the original item name and price. If a restaurant changes its menu price later, historical orders must retain the original purchase price.
+
+#### 10. delivery_assignments
+
+Manages delivery-agent assignments for orders.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Assignment identifier |
+| order_id | UUID (FK → orders.id) | Associated order |
+| delivery_agent_id | UUID (FK → users.id) | Assigned delivery agent |
+| status | VARCHAR(30) | Assignment status |
+| assigned_at | TIMESTAMPTZ | Assignment time |
+| accepted_at | TIMESTAMPTZ | Agent acceptance time |
+| picked_up_at | TIMESTAMPTZ | Food pickup time |
+| delivered_at | TIMESTAMPTZ | Delivery completion time |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+**Assignment status values:**
+- assigned
+- accepted
+- picked_up
+- in_transit
+- delivered
+- cancelled
+
+An order can have one active delivery assignment. If reassignment is required, preserve previous assignment records rather than overwriting their history.
+
+#### 11. payments
+
+Stores payment transactions and payment attempts.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Payment identifier |
+| order_id | UUID (FK → orders.id) | Associated order |
+| transaction_id | VARCHAR(255) UNIQUE | Payment gateway transaction reference |
+| payment_method | VARCHAR(30) | cash, cash_on_delivery, card, mobile_banking, online |
+| amount | NUMERIC(12,2) | Payment amount |
+| status | VARCHAR(20) | pending, successful, failed, refunded |
+| paid_at | TIMESTAMPTZ | Payment completion time |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+An order may have multiple payment attempts, but successful payment processing must prevent duplicate charges.
+
+#### 12. reviews
+
+Stores customer ratings and feedback.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Review identifier |
+| order_id | UUID (FK → orders.id) | Reviewed order |
+| customer_id | UUID (FK → users.id) | Reviewing customer |
+| restaurant_id | UUID (FK → restaurants.id) | Reviewed restaurant |
+| rating | INTEGER | Rating between 1 and 5 |
+| comment | TEXT | Customer feedback |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+**Business rule:** Only customers who completed an eligible order can submit a review. One review is allowed per order.
+
+---
+
+### 7.3 Supporting Database Tables
+
+The following three supporting tables are recommended to support delivery-agent management, live tracking, and order history.
+
+#### 13. delivery_agent_profiles
+
+Stores additional information about delivery agents.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Profile identifier |
+| user_id | UUID (FK → users.id, UNIQUE) | Delivery-agent account |
+| vehicle_type | VARCHAR(50) | Bicycle, motorcycle, etc. |
+| vehicle_number | VARCHAR(50) | Vehicle registration number |
+| is_approved | BOOLEAN | Admin approval status |
+| is_available | BOOLEAN | Agent availability |
+| created_at | TIMESTAMPTZ | Creation time |
+| updated_at | TIMESTAMPTZ | Last update |
+
+#### 14. delivery_locations
+
+Stores live delivery-agent location updates.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | Location record identifier |
+| delivery_agent_id | UUID (FK → users.id) | Delivery agent |
+| order_id | UUID (FK → orders.id) | Associated delivery order |
+| latitude | NUMERIC(10,7) | Current latitude |
+| longitude | NUMERIC(10,7) | Current longitude |
+| recorded_at | TIMESTAMPTZ | Location update time |
+
+Location records support live delivery tracking through Socket.IO. The latest location can be retrieved for an active delivery.
+
+#### 15. order_status_history
+
+Maintains the complete status history of an order.
+
+| Column | Data Type | Description |
+|---|---|---|
+| id | UUID (PK) | History identifier |
+| order_id | UUID (FK → orders.id) | Associated order |
+| status | VARCHAR(30) | New order status |
+| changed_by | UUID (FK → users.id) | User who changed the status |
+| note | TEXT | Status update description |
+| created_at | TIMESTAMPTZ | Status change time |
+
+This table helps customers, restaurants, and administrators review the complete order lifecycle.
+
+---
+
+### 7.4 Database Relationships
+
+| Relationship | Cardinality | Description |
+|---|---|---|
+| users → restaurants | One-to-Many | One restaurant owner can manage multiple restaurants |
+| users → addresses | One-to-Many | One customer can save multiple addresses |
+| users → carts | One-to-Many | One customer can have multiple historical carts |
+| restaurants → menu_categories | One-to-Many | One restaurant can have multiple categories |
+| restaurants → menu_items | One-to-Many | One restaurant can have multiple food items |
+| menu_categories → menu_items | One-to-Many | One category can contain multiple food items |
+| carts → cart_items | One-to-Many | One cart can contain multiple items |
+| menu_items → cart_items | One-to-Many | One food item can appear in multiple carts |
+| users → orders | One-to-Many | One customer can place multiple orders |
+| restaurants → orders | One-to-Many | One restaurant can receive multiple orders |
+| orders → order_items | One-to-Many | One order can contain multiple food items |
+| orders → delivery_assignments | One-to-Many (historical) | One order can have multiple assignment records over time, but only one active assignment |
+| users → delivery_assignments | One-to-Many | One delivery agent can handle multiple assignments |
+| orders → payments | One-to-Many | One order can have multiple payment attempts |
+| orders → reviews | One-to-One | One order can have one review |
+| users → delivery_agent_profiles | One-to-One | One delivery agent has one additional profile |
+| users → delivery_locations | One-to-Many | One agent can generate multiple location updates |
+| orders → order_status_history | One-to-Many | One order can have multiple status updates |
+
+### 7.5 Database Constraints and Business Rules
+
+The database must enforce the following integrity rules wherever possible:
+
+1. All primary keys use UUID.
+2. Email addresses must be unique.
+3. Passwords must be stored as bcrypt hashes, never plain text.
+4. User roles must be restricted to the four supported roles.
+5. Only approved restaurants can accept new orders.
+6. Menu prices cannot be negative.
+7. Cart and order quantities must be greater than zero.
+8. A customer can have only one active cart at a time.
+9. An active cart must contain items from one restaurant only.
+10. An order must contain valid food items from its associated restaurant.
+11. Order-item prices must be stored as historical snapshots.
+12. Order totals must be calculated by the backend.
+13. Delivery agents must be approved before receiving assignments.
+14. Only authorized users can update order and delivery statuses.
+15. Customers can review only their own completed orders.
+16. A customer cannot access another customer's addresses, carts, or orders.
+17. Payment transactions must be verified before marking orders as paid.
+18. Order creation and cart conversion must use database transactions.
+
+### 7.6 Database Indexing
+
+Indexes should be created on frequently queried columns to improve application performance.
+
+| Table | Indexed Columns | Purpose |
+|---|---|---|
+| users | email, role | Authentication and role filtering |
+| restaurants | owner_id, is_approved, city | Restaurant management and discovery |
+| menu_categories | restaurant_id | Category retrieval |
+| menu_items | restaurant_id, category_id | Menu filtering |
+| addresses | user_id | Customer address retrieval |
+| carts | customer_id, status | Active cart lookup |
+| cart_items | cart_id, menu_item_id | Cart item management |
+| orders | customer_id, restaurant_id, status, created_at | Order retrieval and filtering |
+| order_items | order_id | Order details |
+| delivery_assignments | delivery_agent_id, status, order_id | Delivery management |
+| payments | order_id, status | Payment history |
+| reviews | restaurant_id, customer_id | Restaurant reviews |
+| delivery_locations | delivery_agent_id, order_id, recorded_at | Location tracking |
+| order_status_history | order_id, created_at | Order history |
+
+### 7.7 Database Transaction Requirements
+
+Database transactions are essential for operations involving multiple related tables.
+
+**Order Creation Transaction:**
+
+1. Validate the authenticated customer.
+2. Retrieve and lock the customer's active cart.
+3. Validate restaurant approval and food availability.
+4. Retrieve current menu prices from PostgreSQL.
+5. Calculate subtotal, delivery fee, tax, and total.
+6. Create the order record.
+7. Insert all order items with price snapshots.
+8. Create the initial order status history record.
+9. Mark the cart as converted.
+10. Commit the transaction.
+
+If any operation fails, roll back the transaction to prevent incomplete orders.
+
+**Payment Transaction:**
+
+1. Create a payment record.
+2. Process payment through the selected payment method.
+3. Verify the payment result.
+4. Update payment status.
+5. Update order payment status.
+6. Commit the database changes.
+
+Payment gateway communication must be handled with appropriate transaction and idempotency controls; do not keep a database transaction open while waiting for an external payment provider.
+
+### 7.8 Database Development Priority
+
+Implement the database in the following dependency order:
+
+| Priority | Tables | Development Purpose |
+|---|---|---|
+| 1 | users | Authentication and user management |
+| 2 | restaurants | Restaurant registration and approval |
+| 3 | menu_categories, menu_items | Food menu management |
+| 4 | addresses | Customer delivery addresses |
+| 5 | carts, cart_items | Shopping cart |
+| 6 | orders, order_items | Order creation and management |
+| 7 | payments | Payment processing |
+| 8 | delivery_agent_profiles | Delivery-agent onboarding |
+| 9 | delivery_assignments | Delivery management |
+| 10 | delivery_locations | Live location tracking |
+| 11 | order_status_history | Order lifecycle tracking |
+| 12 | reviews | Customer feedback |
+
+**Final Database Objective:** Build a normalized, secure, scalable PostgreSQL database that supports all customer, restaurant, delivery-agent, and administrator workflows across the React.js website, Node.js backend, and Flutter mobile applications.
 
 ## 8. Project Structure
 

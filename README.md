@@ -862,15 +862,55 @@ Use ISO 8601 timestamps, UUID identifiers, parameterized SQL queries, and server
 
 All endpoints use the `/api/v1` prefix.
 
-### Authentication
+### 10.1 API Standards
+
+**Base URL**
+
+```text
+http://localhost:5000/api/v1
+```
+
+**Authentication**
+
+Protected endpoints require JWT Bearer authentication.
+
+```http
+Authorization: Bearer <ACCESS_TOKEN>
+```
+
+**Standard Success Response**
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully",
+  "data": {}
+}
+```
+
+**Standard Error Response**
+
+```json
+{
+  "success": false,
+  "message": "Something went wrong",
+  "errors": []
+}
+```
+
+All endpoints must implement appropriate authentication, role-based authorization, resource ownership checks, request validation, and parameterized SQL queries.
+
+---
+
+### 10.2 Authentication
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/auth/register` | Public |
+| POST | `/auth/register` | Public — Customer Only |
 | POST | `/auth/login` | Public |
 | GET | `/auth/me` | Authenticated |
 
-**Register customer**
+**Register Customer**
 
 `POST /auth/register`
 
@@ -881,6 +921,8 @@ All endpoints use the `/api/v1` prefix.
   "password": "StrongPassword123"
 }
 ```
+
+Public registration creates customer accounts only.
 
 **Login**
 
@@ -893,20 +935,22 @@ All endpoints use the `/api/v1` prefix.
 }
 ```
 
-**Get current user**
+**Get Current User**
 
 `GET /auth/me`
 
-Access: Authenticated users.
+Returns the authenticated user's profile information.
 
-### User Profile
+---
+
+### 10.3 User Profile Management
 
 | Method | Endpoint | Access |
 |---|---|---|
 | GET | `/users/profile` | Authenticated |
 | PATCH | `/users/profile` | Authenticated |
 
-**Update profile**
+**Update Profile**
 
 `PATCH /users/profile`
 
@@ -917,17 +961,24 @@ Access: Authenticated users.
 }
 ```
 
-### Restaurants
+Users can update their own profile information. Role changes are not permitted through this endpoint.
+
+---
+
+### 10.4 Restaurant Management
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/restaurants` | Restaurant owner |
+| POST | `/restaurants` | Restaurant Owner |
 | GET | `/restaurants` | Public |
 | GET | `/restaurants/:id` | Public |
-| PATCH | `/restaurants/:id` | Owner/Admin |
-| DELETE | `/restaurants/:id` | Owner/Admin |
+| PATCH | `/restaurants/:id` | Owner / Admin |
+| DELETE | `/restaurants/:id` | Owner / Admin |
+| PATCH | `/restaurants/:id/status` | Restaurant Owner |
+| PATCH | `/admin/restaurants/:id/approve` | Admin |
+| PATCH | `/admin/restaurants/:id/reject` | Admin |
 
-**Create restaurant**
+**Create Restaurant**
 
 `POST /restaurants`
 
@@ -936,25 +987,113 @@ Access: Authenticated users.
   "name": "Food Corner",
   "description": "Fresh and delicious food",
   "address": "Uttara, Dhaka",
-  "phone": "+8801700000000"
+  "phone": "+8801700000000",
+  "email": "foodcorner@example.com"
 }
 ```
 
-**Search restaurants**
+**Search Restaurants**
 
-`GET /restaurants?page=1&limit=10&search=burger`
+`GET /restaurants?page=1&limit=10&search=burger&city=Dhaka`
 
-### Menu Management
+**Get Restaurant Details**
+
+`GET /restaurants/:id`
+
+**Update Restaurant**
+
+`PATCH /restaurants/:id`
+
+```json
+{
+  "name": "Food Corner Restaurant",
+  "description": "Fresh food and fast delivery"
+}
+```
+
+**Update Restaurant Availability**
+
+`PATCH /restaurants/:id/status`
+
+```json
+{
+  "is_open": true
+}
+```
+
+**Approve Restaurant**
+
+`PATCH /admin/restaurants/:id/approve`
+
+**Reject Restaurant**
+
+`PATCH /admin/restaurants/:id/reject`
+
+```json
+{
+  "reason": "Incomplete restaurant information"
+}
+```
+
+Only approved restaurants can receive orders.
+
+---
+
+### 10.5 Menu Category Management
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/restaurants/:restaurantId/menu` | Restaurant owner |
+| POST | `/restaurants/:restaurantId/categories` | Restaurant Owner |
+| GET | `/restaurants/:restaurantId/categories` | Public |
+| GET | `/categories/:id` | Public |
+| PATCH | `/categories/:id` | Restaurant Owner |
+| DELETE | `/categories/:id` | Restaurant Owner |
+
+**Create Category**
+
+`POST /restaurants/:restaurantId/categories`
+
+```json
+{
+  "name": "Burgers",
+  "description": "Different types of burgers"
+}
+```
+
+**Get Restaurant Categories**
+
+`GET /restaurants/:restaurantId/categories`
+
+**Update Category**
+
+`PATCH /categories/:id`
+
+```json
+{
+  "name": "Premium Burgers",
+  "description": "Premium quality burgers"
+}
+```
+
+**Delete Category**
+
+`DELETE /categories/:id`
+
+A restaurant owner can only manage categories belonging to their own restaurant.
+
+---
+
+### 10.6 Menu Item Management
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/restaurants/:restaurantId/menu` | Restaurant Owner |
 | GET | `/restaurants/:restaurantId/menu` | Public |
 | GET | `/menu/:id` | Public |
-| PATCH | `/menu/:id` | Restaurant owner |
-| DELETE | `/menu/:id` | Restaurant owner |
+| PATCH | `/menu/:id` | Restaurant Owner |
+| DELETE | `/menu/:id` | Restaurant Owner |
 
-**Create menu item**
+**Create Menu Item**
 
 `POST /restaurants/:restaurantId/menu`
 
@@ -964,11 +1103,21 @@ Access: Authenticated users.
   "name": "Chicken Burger",
   "description": "Grilled chicken burger",
   "price": 250,
-  "is_available": true
+  "image_url": "https://example.com/burger.jpg",
+  "is_available": true,
+  "preparation_time": 20
 }
 ```
 
-**Update menu item**
+**Get Restaurant Menu**
+
+`GET /restaurants/:restaurantId/menu?page=1&limit=10`
+
+**Get Menu Item**
+
+`GET /menu/:id`
+
+**Update Menu Item**
 
 `PATCH /menu/:id`
 
@@ -979,16 +1128,85 @@ Access: Authenticated users.
 }
 ```
 
-### Cart Management
+**Delete Menu Item**
+
+`DELETE /menu/:id`
+
+Menu items and their categories must belong to the same restaurant. Menu prices cannot be negative.
+
+---
+
+### 10.7 Customer Address Management
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/addresses` | Customer |
+| GET | `/addresses` | Customer |
+| GET | `/addresses/:id` | Address Owner |
+| PATCH | `/addresses/:id` | Address Owner |
+| DELETE | `/addresses/:id` | Address Owner |
+| PATCH | `/addresses/:id/default` | Address Owner |
+
+**Create Address**
+
+`POST /addresses`
+
+```json
+{
+  "label": "Home",
+  "recipient_name": "Kamrul Hasan",
+  "phone": "+8801700000000",
+  "address_line": "House 12, Road 5, Uttara",
+  "city": "Dhaka",
+  "postal_code": "1230",
+  "latitude": 23.8759,
+  "longitude": 90.3795,
+  "is_default": true
+}
+```
+
+**Get Customer Addresses**
+
+`GET /addresses`
+
+**Get Address Details**
+
+`GET /addresses/:id`
+
+**Update Address**
+
+`PATCH /addresses/:id`
+
+```json
+{
+  "address_line": "House 15, Road 8, Uttara",
+  "phone": "+8801700000000"
+}
+```
+
+**Set Default Address**
+
+`PATCH /addresses/:id/default`
+
+**Delete Address**
+
+`DELETE /addresses/:id`
+
+Customers can access and manage only their own addresses.
+
+---
+
+### 10.8 Cart Management
 
 | Method | Endpoint | Access |
 |---|---|---|
 | POST | `/cart/items` | Customer |
 | GET | `/cart` | Customer |
-| PATCH | `/cart/items/:id` | Cart owner |
-| DELETE | `/cart/items/:id` | Cart owner |
+| PATCH | `/cart/items/:id` | Cart Owner |
+| DELETE | `/cart/items/:id` | Cart Owner |
+| DELETE | `/cart` | Customer |
 
-**Add item to cart**
+**Add Item to Cart**
 
 `POST /cart/items`
 
@@ -999,7 +1217,13 @@ Access: Authenticated users.
 }
 ```
 
-**Update cart item**
+**Get Cart**
+
+`GET /cart`
+
+Returns the active cart with restaurant information, food item details, quantities, prices, and calculated subtotal.
+
+**Update Cart Item**
 
 `PATCH /cart/items/:id`
 
@@ -1009,17 +1233,35 @@ Access: Authenticated users.
 }
 ```
 
-### Order Management
+**Remove Cart Item**
+
+`DELETE /cart/items/:id`
+
+**Clear Cart**
+
+`DELETE /cart`
+
+Business rules:
+
+- A customer can have only one active cart.
+- An active cart can contain items from only one restaurant.
+- Adding an existing item increases its quantity.
+- Cart items must reference available menu items.
+
+---
+
+### 10.9 Order Management
 
 | Method | Endpoint | Access |
 |---|---|---|
 | POST | `/orders` | Customer |
-| GET | `/orders` | Authenticated, role-filtered |
-| GET | `/orders/:id` | Authorized participants |
-| PATCH | `/orders/:id/status` | Restaurant owner/Admin |
-| PATCH | `/orders/:id/cancel` | Customer/authorized staff |
+| GET | `/orders` | Authenticated, Role-Filtered |
+| GET | `/orders/:id` | Authorized Participants |
+| GET | `/orders/:id/status-history` | Authorized Participants |
+| PATCH | `/orders/:id/status` | Restaurant Owner / Admin |
+| PATCH | `/orders/:id/cancel` | Customer / Authorized Staff |
 
-**Create order**
+**Create Order**
 
 `POST /orders`
 
@@ -1031,19 +1273,62 @@ Access: Authenticated users.
 }
 ```
 
-The backend calculates item prices, subtotal, delivery fees, and total amount. Never trust prices submitted by the client.
+The backend must:
 
-**Update order status**
+1. Retrieve the authenticated customer's active cart.
+2. Validate the restaurant and food item availability.
+3. Retrieve current food prices from PostgreSQL.
+4. Calculate subtotal, delivery fee, tax, and total amount.
+5. Create the order record.
+6. Insert order items with original name and price snapshots.
+7. Create the initial order status history record.
+8. Convert the active cart into a completed cart.
+9. Commit all operations in a database transaction.
+
+Never trust prices or totals submitted by the client.
+
+**Get Orders**
+
+`GET /orders?page=1&limit=10&status=pending`
+
+Results must be filtered according to the authenticated user's role and permissions.
+
+**Get Order Details**
+
+`GET /orders/:id`
+
+Returns order information, customer details where authorized, restaurant information, order items, delivery information, and payment status.
+
+**Get Order Status History**
+
+`GET /orders/:id/status-history`
+
+Returns the order's historical status changes.
+
+**Update Order Status**
 
 `PATCH /orders/:id/status`
 
 ```json
 {
-  "status": "preparing"
+  "status": "preparing",
+  "note": "Food preparation started"
 }
 ```
 
-**Cancel order**
+Supported order statuses:
+
+- `pending`
+- `confirmed`
+- `preparing`
+- `ready_for_pickup`
+- `out_for_delivery`
+- `delivered`
+- `cancelled`
+
+The backend must validate allowed status transitions.
+
+**Cancel Order**
 
 `PATCH /orders/:id/cancel`
 
@@ -1053,17 +1338,69 @@ The backend calculates item prices, subtotal, delivery fees, and total amount. N
 }
 ```
 
-### Delivery Management
+Customers can cancel only eligible orders. Restaurant owners can reject incoming orders by applying the appropriate authorized cancellation transition and recording the reason.
+
+---
+
+### 10.10 Delivery Agent Management
 
 | Method | Endpoint | Access |
 |---|---|---|
-| GET | `/deliveries/available` | Approved delivery agent |
-| GET | `/deliveries/my` | Delivery agent |
-| POST | `/deliveries/:id/accept` | Delivery agent |
-| PATCH | `/deliveries/:id/status` | Assigned agent |
-| PATCH | `/deliveries/:id/location` | Assigned agent |
+| GET | `/deliveries/profile` | Delivery Agent |
+| PATCH | `/deliveries/profile` | Delivery Agent |
+| PATCH | `/deliveries/availability` | Delivery Agent |
+| GET | `/deliveries/available` | Approved Delivery Agent |
+| GET | `/deliveries/my` | Delivery Agent |
+| POST | `/deliveries/:id/accept` | Delivery Agent |
+| PATCH | `/deliveries/:id/status` | Assigned Agent |
+| PATCH | `/deliveries/:id/location` | Assigned Agent |
+| GET | `/deliveries/:id/location` | Authorized Participants |
+| POST | `/deliveries/:orderId/assign` | Admin |
+| GET | `/admin/delivery-agents` | Admin |
+| PATCH | `/admin/delivery-agents/:id/approve` | Admin |
 
-**Update delivery status**
+**Get Delivery Agent Profile**
+
+`GET /deliveries/profile`
+
+**Update Delivery Agent Profile**
+
+`PATCH /deliveries/profile`
+
+```json
+{
+  "vehicle_type": "Motorcycle",
+  "vehicle_number": "DHAKA-METRO-12345"
+}
+```
+
+**Update Availability**
+
+`PATCH /deliveries/availability`
+
+```json
+{
+  "is_available": true
+}
+```
+
+**Get Available Deliveries**
+
+`GET /deliveries/available?page=1&limit=10`
+
+Returns eligible delivery assignments available for approved agents.
+
+**Get My Deliveries**
+
+`GET /deliveries/my?page=1&limit=10&status=accepted`
+
+**Accept Delivery Assignment**
+
+`POST /deliveries/:id/accept`
+
+The assignment must be accepted atomically to prevent multiple agents from accepting the same assignment.
+
+**Update Delivery Status**
 
 `PATCH /deliveries/:id/status`
 
@@ -1073,7 +1410,16 @@ The backend calculates item prices, subtotal, delivery fees, and total amount. N
 }
 ```
 
-**Update delivery location**
+Supported assignment statuses:
+
+- `assigned`
+- `accepted`
+- `picked_up`
+- `in_transit`
+- `delivered`
+- `cancelled`
+
+**Update Delivery Location**
 
 `PATCH /deliveries/:id/location`
 
@@ -1084,15 +1430,42 @@ The backend calculates item prices, subtotal, delivery fees, and total amount. N
 }
 ```
 
-### Payment Management
+**Get Latest Delivery Location**
+
+`GET /deliveries/:id/location`
+
+**Assign Delivery Agent**
+
+`POST /deliveries/:orderId/assign`
+
+```json
+{
+  "delivery_agent_id": "DELIVERY_AGENT_UUID"
+}
+```
+
+**Get Delivery Agents (Admin)**
+
+`GET /admin/delivery-agents?page=1&limit=10`
+
+**Approve Delivery Agent**
+
+`PATCH /admin/delivery-agents/:id/approve`
+
+Only approved delivery agents can receive delivery assignments.
+
+---
+
+### 10.11 Payment Management
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/payments` | Order owner |
-| GET | `/payments/:id` | Order owner/Admin |
-| POST | `/payments/webhook` | Payment provider |
+| POST | `/payments` | Order Owner |
+| GET | `/payments/:id` | Order Owner / Admin |
+| GET | `/orders/:orderId/payments` | Order Owner / Admin |
+| POST | `/payments/webhook` | Payment Provider |
 
-**Create payment**
+**Create Payment**
 
 `POST /payments`
 
@@ -1103,16 +1476,43 @@ The backend calculates item prices, subtotal, delivery fees, and total amount. N
 }
 ```
 
-Payment confirmation must be verified through a trusted payment-provider webhook. A client-side success response is not proof of payment.
+**Get Payment Details**
 
-### Reviews
+`GET /payments/:id`
+
+**Get Order Payment History**
+
+`GET /orders/:orderId/payments`
+
+**Payment Webhook**
+
+`POST /payments/webhook`
+
+The webhook must verify the payment provider's signature and transaction information before updating payment records.
+
+Supported payment statuses:
+
+- `pending`
+- `successful`
+- `failed`
+- `refunded`
+
+Payment and order payment statuses must be synchronized according to the payment result.
+
+Implement idempotency to prevent duplicate payment processing.
+
+---
+
+### 10.12 Review Management
 
 | Method | Endpoint | Access |
 |---|---|---|
-| POST | `/orders/:orderId/reviews` | Eligible customer |
+| POST | `/orders/:orderId/reviews` | Eligible Customer |
 | GET | `/restaurants/:restaurantId/reviews` | Public |
+| PATCH | `/reviews/:id` | Review Owner |
+| DELETE | `/reviews/:id` | Review Owner / Admin |
 
-**Create review**
+**Create Review**
 
 `POST /orders/:orderId/reviews`
 
@@ -1123,7 +1523,71 @@ Payment confirmation must be verified through a trusted payment-provider webhook
 }
 ```
 
-These endpoint definitions are the planned API contract. Implement authorization, validation, pagination, and response handling consistently across the endpoints.
+**Get Restaurant Reviews**
+
+`GET /restaurants/:restaurantId/reviews?page=1&limit=10`
+
+**Update Review**
+
+`PATCH /reviews/:id`
+
+```json
+{
+  "rating": 4,
+  "comment": "Good food and service"
+}
+```
+
+**Delete Review**
+
+`DELETE /reviews/:id`
+
+Business rules:
+
+- Only customers who completed an eligible order can submit a review.
+- One review is allowed per order.
+- Customers can manage only their own reviews.
+
+---
+
+### 10.13 API Endpoint Summary
+
+| Module | Number of Endpoints |
+|---|---:|
+| Authentication | 3 |
+| User Profile | 2 |
+| Restaurant Management | 8 |
+| Menu Category Management | 5 |
+| Menu Item Management | 5 |
+| Address Management | 6 |
+| Cart Management | 5 |
+| Order Management | 6 |
+| Delivery Management | 12 |
+| Payment Management | 4 |
+| Review Management | 4 |
+| **Total** | **60** |
+
+These are planned API endpoints. The actual implementation may evolve as the application develops.
+
+### 10.14 API Implementation Rules
+
+1. Every protected endpoint must verify JWT authentication.
+2. Role-based access control must be implemented for all restricted operations.
+3. Resource ownership must be checked before reading, updating, or deleting private resources.
+4. All request bodies and query parameters must be validated using Zod.
+5. All database queries must use parameterized SQL.
+6. Order creation must use PostgreSQL transactions.
+7. Payment webhooks must verify provider signatures.
+8. Delivery assignment acceptance must prevent concurrent duplicate acceptance.
+9. Order and delivery status transitions must be validated by the backend.
+10. Pagination must be implemented for collection endpoints.
+11. Historical order item names and prices must remain unchanged.
+12. API responses must follow the standard success and error response formats.
+13. Sensitive information, including password hashes and payment secrets, must never be returned to clients.
+14. Socket.IO events must enforce the same authorization rules as REST APIs.
+
+All endpoints must be documented and tested using Postman or Swagger/OpenAPI before production deployment.
+
 
 ## 11. Order Lifecycle
 

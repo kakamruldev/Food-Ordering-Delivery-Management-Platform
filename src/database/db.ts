@@ -7,18 +7,40 @@ export const pool = new Pool({
 
 export const initDB = async () => {
   try {
+    // =================== Users ===================
     (await pool.query(
       `
             CREATE TABLE IF NOT EXISTS users (
-            id SERIAL PRIMARY KEY,
-            name VARCHAR(255) NOT NULL,
+            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+            name VARCHAR(150) NOT NULL,
             email VARCHAR(255) UNIQUE NOT NULL,
             password VARCHAR(255) NOT NULL,
+            phone VARCHAR(20) NOT NULL,
+            role VARCHAR(20) DEFAULT 'customer' CHECK (role IN('customer','restaurant_owner','delivery_agent','admin')),
+            is_active BOOLEAN DEFAULT TRUE,
             created_at TIMESTAMP DEFAULT NOW(),
             updated_at TIMESTAMP DEFAULT NOW()
             )
             `,
     ),
+      // =============== Restaurants ===============
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS restaurants(
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        owner_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+        name VARCHAR(200) NOT NULL,
+        description TEXT,
+        image_url TEXT,
+        phone VARCHAR(20),
+        email VARCHAR(255) UNIQUE NOT NULL,
+        address TEXT NOT NULL,
+        city VARCHAR(100),
+        is_approved BOOLEAN DEFAULT FALSE,
+        is_open BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+        )
+              `),
       console.log("database connected!"));
   } catch (error) {
     console.log(error);

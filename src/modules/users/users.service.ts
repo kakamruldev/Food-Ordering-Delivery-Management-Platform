@@ -3,7 +3,7 @@ import { IUser } from "./users.interface";
 import bcrypt from "bcrypt";
 
 const createUserIntoDB = async (payload: IUser) => {
-  const { name, email, password } = payload;
+  const { name, email, password,role,is_active,phone } = payload;
   const hash = await bcrypt.hash(password, 10);
   if (!name || !email || !password) {
     throw new Error("Name, email and password are required!");
@@ -26,14 +26,21 @@ const createUserIntoDB = async (payload: IUser) => {
 
   const result = await pool.query(
     `
-        INSERT INTO users(name,email,password)
-        VALUES($1,$2,$3)
+        INSERT INTO users(name,email,password,role,is_active,phone)
+        VALUES($1,$2,$3,COALESCE($4,'customer'),COALESEC($5,true),$6)
         RETURNING *
         `,
-    [name, email, hash],
+    [name, email, hash,role,is_active,phone],
   );
   console.log(result.rows[0]);
   return result.rows[0];
 };
-
-export const userService = { createUserIntoDB };
+const GetUserProfileIntoDB = async () => {
+  const existingUser = await pool.query(
+    `
+        SELECT * FROM users
+        `,
+  );
+  return existingUser.rows;
+};
+export const userService = { createUserIntoDB, GetUserProfileIntoDB };

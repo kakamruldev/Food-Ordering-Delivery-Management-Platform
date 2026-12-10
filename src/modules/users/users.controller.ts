@@ -9,7 +9,22 @@ const createUser = async (req: Request, res: Response) => {
       message: "User Register Successfully!",
       data: result,
     });
-  
+  } catch (error: any) {
+    res.status(400).json({
+      status: false,
+      message: "validation Failure!",
+      error: error.message,
+    });
+  }
+};
+const getUserProfile = async (req: Request, res: Response) => {
+  try {
+    const result = await userService.GetUserProfileIntoDB();
+    res.status(200).json({
+      status: true,
+      message: "Get user Successfully",
+      data: result,
+    });
   } catch (error: any) {
     res.status(400).json({
       status: false,
@@ -19,4 +34,4 @@ const createUser = async (req: Request, res: Response) => {
   }
 };
 
-export const userController = { createUser };
+export const userController = { createUser, getUserProfile };

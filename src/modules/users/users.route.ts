@@ -1,9 +1,14 @@
-import Router from "express"
+import Router from "express";
 import { userController } from "./users.controller";
+import auth from "../../middlewares/auth";
+import { USER_ROLE } from "../../types.ts";
 
+const router = Router();
+// POST api/v1/auth/register
+router.post("/auth/register", userController.createUser);
+// GET api/v1/users/profile
+router.get("/users/profile", auth(),userController.getUserProfile);
+// PATCH api/v1/users/profile
+//router.patch("/users/profile");
 
-const router = Router()
-// GET api/v1/auth/register
-router.post("/auth/register",userController.createUser)
-
-export const userRouter = router
+export const userRouter = router;

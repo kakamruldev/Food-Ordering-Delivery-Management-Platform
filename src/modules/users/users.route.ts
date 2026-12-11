@@ -9,6 +9,6 @@ router.post("/auth/register", userController.createUser);
 // GET api/v1/users/profile
 router.get("/users/profile", auth(),userController.getUserProfile);
 // PATCH api/v1/users/profile
-//router.patch("/users/profile");
+router.patch("/users/profile",auth(),userController.patchUserProfile);
 
 export const userRouter = router;

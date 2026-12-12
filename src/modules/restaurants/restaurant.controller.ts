@@ -61,6 +61,9 @@ const getRestaurantById = async (req: Request, res: Response) => {
     });
   }
 };
+const updateRestaurant = async (req: Request, res: Response) =>{
+
+}
 const deleteRestaurant = async (req: Request, res: Response) => {
   try {
     const id = req.params;
@@ -87,4 +90,5 @@ export const restaurantController = {
   getRestaurant,
   getRestaurantById,
   deleteRestaurant,
+  updateRestaurant
 };

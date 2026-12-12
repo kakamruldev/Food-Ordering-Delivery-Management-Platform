@@ -47,9 +47,18 @@ const getRestaurantByIdIntoDB = async (payload:any) => {
     `,[id]);
   return result.rows[0];
 };
+const deleteRestaurantIntoDB = async(payload:any)=>{
+  const {id} =payload
+  const result = await pool.query(`
+    DELETE * FROM restaurants
+    wHERE id = $1
+    `,[id])
+    return result.rows[0]
+}
 
 export const restaurantService = {
   createRestaurantIntoDB,
   getRestaurantIntoDB,
-  getRestaurantByIdIntoDB
+  getRestaurantByIdIntoDB,
+  deleteRestaurantIntoDB
 };

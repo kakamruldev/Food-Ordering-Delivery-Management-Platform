@@ -9,4 +9,8 @@ router.post("/restaurants",auth(USER_ROLE.restaurant_owner), restaurantControlle
 router.get("/restaurants",restaurantController.getRestaurant)
 // GET /api/v1/restaurants/:id
 router.get("/restaurants/:id",restaurantController.getRestaurantById)
+// DELETE /api/v1/restaurants/:id
+router.delete("/restaurants/:id",auth(USER_ROLE.admin,USER_ROLE.restaurant_owner),restaurantController.deleteRestaurant)
+
+
 export const restaurantRouter = router;

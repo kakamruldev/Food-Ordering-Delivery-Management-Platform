@@ -8,7 +8,7 @@ import { pool } from "../database/db.js";
 const auth = (...roles: Role[]) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const token = req.headers.authorization?.split(" ")[1];
+      const token = req.headers.authorization;
       if (!token) {
         return sendResponse(res, {
           statusCode: 401,
@@ -18,6 +18,7 @@ const auth = (...roles: Role[]) => {
       }
 
       const decode = jwt.verify(token, config.jwt_secret_token) as JwtPayload;
+      // console.log("===", decode, "+++");
       const result = await pool.query(
         `
         SELECT * FROM users
@@ -32,7 +33,18 @@ const auth = (...roles: Role[]) => {
           message: "user not found!",
         });
       }
+      // console.log(result.rows[0]);
+      if(roles.length > 0 && !roles.includes(result.rows[0].role)) {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: "Unauthorized access!",
+        });
+      }
+
       const authenticationUser = result.rows[0];
+      delete authenticationUser.password;
+      console.log("Authenticated User:", authenticationUser);
       req.user = authenticationUser;
       next();
     } catch (error) {

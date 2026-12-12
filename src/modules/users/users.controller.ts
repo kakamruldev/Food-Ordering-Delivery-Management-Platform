@@ -24,7 +24,7 @@ const getUserProfile = async (req: Request, res: Response) => {
     const result = await userService.GetUserProfileIntoDB(req.user!.id);
     res.status(200).json({
       status: true,
-      message: "Get user Successfully",
+      message: "User Profile Retrieved Successfully",
       data: result,
     });
   } catch (error: any) {

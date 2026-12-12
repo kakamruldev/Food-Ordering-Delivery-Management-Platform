@@ -7,6 +7,9 @@ import jwt from "jsonwebtoken";
 
 const loginAuthIntoDB = async (payload: IAuth) => {
   const { email, password } = payload;
+  if(!email || !password) {
+    throw new AppError("Email and Password are required", 400);
+  }
   if (typeof email !== "string" || typeof password !== "string") {
     throw new AppError("validation Error", 400);
   }
@@ -18,16 +21,17 @@ const loginAuthIntoDB = async (payload: IAuth) => {
         `,
     [email],
   );
+  console.log(checkResult)
+  if (checkResult.rowCount == 0) {
+    throw new AppError("Invalid Email or Password!", 401);
+  }
+
   console.log(checkResult.rows[0]);
 
   const result = checkResult.rows[0];
-
-  if (!result.email) {
-    throw new AppError("Email Invalid!", 401);
-  }
   const isPasswordMatch = await bcrypt.compare(password, result.password);
   if (!isPasswordMatch) {
-    throw new AppError("Password Invalid!", 401);
+    throw new AppError("Invalid Email or Password!", 401);
   }
   const jwtPayload = {
     id: result.id,

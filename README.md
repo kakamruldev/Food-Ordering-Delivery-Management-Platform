@@ -918,7 +918,8 @@ All endpoints must implement appropriate authentication, role-based authorizatio
 {
   "name": "Kamrul Hasan",
   "email": "kamrul@example.com",
-  "password": "StrongPassword123"
+  "password": "StrongPassword123",
+  "phone": "01234567891"
 }
 ```
 

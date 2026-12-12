@@ -44,7 +44,7 @@ const getRestaurant = async (req: Request, res: Response) => {
 };
 const getRestaurantById = async (req: Request, res: Response) => {
   try {
-    const id = req.params
+    const id = req.params;
     const result = await restaurantService.getRestaurantByIdIntoDB(id);
     sendResponse(res, {
       statusCode: 200,
@@ -61,5 +61,30 @@ const getRestaurantById = async (req: Request, res: Response) => {
     });
   }
 };
+const deleteRestaurant = async (req: Request, res: Response) => {
+  try {
+    const id = req.params;
+    const result = await restaurantService.deleteRestaurantIntoDB(id);
 
-export const restaurantController = { CreateRestaurant, getRestaurant,getRestaurantById };
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Deleted Successfully!",
+      data: result,
+    });
+  } catch (error) {
+    sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Invalid Id!",
+      error: error,
+    });
+  }
+};
+
+export const restaurantController = {
+  CreateRestaurant,
+  getRestaurant,
+  getRestaurantById,
+  deleteRestaurant,
+};

@@ -5,21 +5,61 @@ import { restaurantService } from "./restaurant.service";
 
 const CreateRestaurant = async (req: Request, res: Response) => {
   try {
-    const result = await restaurantService.createRestaurantIntoDB(req.body, req.user!.id);
+    const result = await restaurantService.createRestaurantIntoDB(
+      req.body,
+      req.user!.id,
+    );
     sendResponse(res, {
       statusCode: 201,
       success: true,
       message: "Created Restaurant successfully!",
       data: result,
     });
-  } catch (error:any) {
+  } catch (error: any) {
     sendResponse(res, {
       statusCode: 401,
       success: false,
       message: "Unauthorized",
-      error:error.message
+      error: error.message,
+    });
+  }
+};
+const getRestaurant = async (req: Request, res: Response) => {
+  try {
+    const result = await restaurantService.getRestaurantIntoDB();
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Get Resturant Successfully!",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 404,
+      success: false,
+      message: "Resource not found!",
+      error: error.message,
+    });
+  }
+};
+const getRestaurantById = async (req: Request, res: Response) => {
+  try {
+    const id = req.params
+    const result = await restaurantService.getRestaurantByIdIntoDB(id);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Get Resturant Successfully!",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 404,
+      success: false,
+      message: "Resource not found!",
+      error: error.message,
     });
   }
 };
 
-export const restaurantController = { CreateRestaurant };
+export const restaurantController = { CreateRestaurant, getRestaurant,getRestaurantById };

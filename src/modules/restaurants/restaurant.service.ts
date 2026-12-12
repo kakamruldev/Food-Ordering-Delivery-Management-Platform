@@ -1,14 +1,11 @@
 import { pool } from "../../database/db";
 import { CreateRestaurantPayload } from "./restaurant.interface";
 
-const createRestaurantIntoDB = async (payload: CreateRestaurantPayload,ownerId: string) => {
-  const { name,
-    description,
-    image_url,
-    phone,
-    email,
-    address,
-    city, } = payload;
+const createRestaurantIntoDB = async (
+  payload: CreateRestaurantPayload,
+  ownerId: string,
+) => {
+  const { name, description, image_url, phone, email, address, city } = payload;
 
   const result = await pool.query(
     `
@@ -23,16 +20,36 @@ const createRestaurantIntoDB = async (payload: CreateRestaurantPayload,ownerId: 
     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     RETURNING *
     `,
-    [ownerId,
+    [
+      ownerId,
       name,
       description ?? null,
       image_url ?? null,
       phone ?? null,
       email,
       address,
-      city ?? null,],
+      city ?? null,
+    ],
   );
   return result.rows[0];
 };
+const getRestaurantIntoDB = async () => {
+  const result = await pool.query(`
+    SELECT * FROM restaurants
+    `);
+  return result.rows;
+};
+const getRestaurantByIdIntoDB = async (payload:any) => {
+  const {id} = payload
+  const result = await pool.query(`
+    SELECT * FROM restaurants
+    WHERE id=$1
+    `,[id]);
+  return result.rows[0];
+};
 
-export const restaurantService = { createRestaurantIntoDB };
+export const restaurantService = {
+  createRestaurantIntoDB,
+  getRestaurantIntoDB,
+  getRestaurantByIdIntoDB
+};

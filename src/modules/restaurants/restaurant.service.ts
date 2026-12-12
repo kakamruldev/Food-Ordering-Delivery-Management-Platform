@@ -39,26 +39,38 @@ const getRestaurantIntoDB = async () => {
     `);
   return result.rows;
 };
-const getRestaurantByIdIntoDB = async (payload:any) => {
-  const {id} = payload
-  const result = await pool.query(`
+const getRestaurantByIdIntoDB = async (payload: any) => {
+  const { id } = payload;
+  const result = await pool.query(
+    `
     SELECT * FROM restaurants
     WHERE id=$1
-    `,[id]);
+    `,
+    [id],
+  );
   return result.rows[0];
 };
-const deleteRestaurantIntoDB = async(payload:any)=>{
-  const {id} =payload
-  const result = await pool.query(`
-    DELETE * FROM restaurants
-    wHERE id = $1
-    `,[id])
-    return result.rows[0]
+const updateRestaurantIntoDB = async()=>{
+
 }
+const deleteRestaurantIntoDB = async (payload: any) => {
+  const { id } = payload;
+  const result = await pool.query(
+    `
+    DELETE FROM restaurants
+    WHERE id = $1
+    RETURNING *
+    `,
+    [id],
+  );
+  console.log(result);
+  return result.rows[0];
+};
 
 export const restaurantService = {
   createRestaurantIntoDB,
   getRestaurantIntoDB,
   getRestaurantByIdIntoDB,
-  deleteRestaurantIntoDB
+  deleteRestaurantIntoDB,
+  updateRestaurantIntoDB
 };

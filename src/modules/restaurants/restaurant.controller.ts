@@ -64,7 +64,7 @@ const getRestaurantById = async (req: Request, res: Response) => {
 const updateRestaurant = async (req: Request, res: Response) => {
   const {id} = req.params
   try {
-    const result = await restaurantService.updateRestaurantIntoDB(id as string)
+    const result = await restaurantService.updateRestaurantIntoDB(id as string,req.body)
     sendResponse(res, {
       statusCode: 200,
       success: true,

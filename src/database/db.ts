@@ -36,6 +36,7 @@ export const initDB = async () => {
         address TEXT NOT NULL,
         city VARCHAR(100),
         is_approved BOOLEAN DEFAULT FALSE,
+        rejection_reason TEXT,
         is_open BOOLEAN DEFAULT FALSE,
         created_at TIMESTAMPTZ DEFAULT NOW(),
         updated_at TIMESTAMPTZ DEFAULT NOW()

@@ -139,6 +139,35 @@ const restaurantStatusIntoDB = async (payload: any, id: string) => {
   return result.rows[0]
 
 }
+const restaurantAdminApprovedIntoDB = async (payload: any, id: string) => {
+  const { is_approved } = payload
+  const result = await pool.query(`
+    UPDATE restaurants
+    SET is_approved = COALESCE($1,is_approved)
+    WHERE id = $2
+    RETURNING *
+    `, [is_approved, id])
+  if (result.rowCount === 0) {
+    throw new Error("No resuturant Found!")
+  }
+  return result.rows[0]
+}
+const restaurantAdminRejectIntoDB = async (payload: any, id: string) => {
+  const { rejection_reason } = payload
+  const result = await pool.query(`
+    UPDATE restaurants
+    SET
+      is_approved = FALSE,
+      rejection_reason = $1,
+      updated_at = NOW()
+    WHERE id = $2
+    RETURNING *
+    `, [rejection_reason, id])
+  if (result.rowCount === 0) {
+    throw new Error("No resutaurants Found!")
+  }
+  return result.rows[0]
+}
 
 export const restaurantService = {
   createRestaurantIntoDB,
@@ -146,5 +175,7 @@ export const restaurantService = {
   getRestaurantByIdIntoDB,
   deleteRestaurantIntoDB,
   updateRestaurantIntoDB,
-  restaurantStatusIntoDB
+  restaurantStatusIntoDB,
+  restaurantAdminApprovedIntoDB,
+  restaurantAdminRejectIntoDB
 };

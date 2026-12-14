@@ -124,6 +124,47 @@ const restaurantStatus = async (req: Request, res: Response) => {
 
   }
 }
+const restaurantAdminApproved = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params
+    const result = await restaurantService.restaurantAdminApprovedIntoDB(req.body, id as string)
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: " Admin Approved!",
+      data: result
+    })
+
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    })
+  }
+
+}
+const restaurantAdminReject = async (req: Request, res: Response) => {
+  const { id } = req.params
+  const result = await restaurantService.restaurantAdminRejectIntoDB(req.body, id as string)
+  try {
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: " Admin Reject",
+      data: result
+    })
+
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: 500,
+      success: false,
+      message: "Internal Server Error",
+      error: error.message
+    })
+  }
+}
 
 
 
@@ -135,5 +176,7 @@ export const restaurantController = {
   getRestaurantById,
   deleteRestaurant,
   updateRestaurant,
-  restaurantStatus
+  restaurantStatus,
+  restaurantAdminApproved,
+  restaurantAdminReject
 };

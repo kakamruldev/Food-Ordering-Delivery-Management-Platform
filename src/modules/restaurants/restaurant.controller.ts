@@ -61,8 +61,25 @@ const getRestaurantById = async (req: Request, res: Response) => {
     });
   }
 };
-const updateRestaurant = async (req: Request, res: Response) =>{
+const updateRestaurant = async (req: Request, res: Response) => {
+  const {id} = req.params
+  try {
+    const result = await restaurantService.updateRestaurantIntoDB(id as string)
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Updated Succesfully!",
+      data: result
+    })
+  } catch (error:any) {
+    sendResponse(res, {
+      statusCode: 400,
+      success: false,
+      message: "Invalid Id!",
+      error: error,
+    });
 
+  }
 }
 const deleteRestaurant = async (req: Request, res: Response) => {
   try {

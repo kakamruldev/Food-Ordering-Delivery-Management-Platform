@@ -1,18 +1,18 @@
 import Router from "express";
 import { restaurantController } from "./restaurant.controller";
-import {USER_ROLE} from "../../types.ts"
+import { USER_ROLE } from "../../types.ts"
 import auth from "../../middlewares/auth";
 const router = Router();
 // POST /api/v1/restaurants
-router.post("/restaurants",auth(USER_ROLE.restaurant_owner), restaurantController.CreateRestaurant)
+router.post("/restaurants", auth(USER_ROLE.restaurant_owner), restaurantController.CreateRestaurant)
 // GET /api/v1/restaurants
-router.get("/restaurants",restaurantController.getRestaurant)
+router.get("/restaurants", restaurantController.getRestaurant)
 // GET /api/v1/restaurants/:id
-router.get("/restaurants/:id",restaurantController.getRestaurantById)
+router.get("/restaurants/:id", restaurantController.getRestaurantById)
 // PATCH /api/v1/restaurants/:id
-router.patch("/restaurants/:id",auth(USER_ROLE.admin,USER_ROLE.restaurant_owner),restaurantController.updateRestaurant)
+router.patch("/restaurants/:id", auth(USER_ROLE.admin, USER_ROLE.restaurant_owner), restaurantController.updateRestaurant)
 // DELETE /api/v1/restaurants/:id
-router.delete("/restaurants/:id",auth(USER_ROLE.admin,USER_ROLE.restaurant_owner),restaurantController.deleteRestaurant)
+router.delete("/restaurants/:id", auth(USER_ROLE.admin, USER_ROLE.restaurant_owner), restaurantController.deleteRestaurant)
 
 
 export const restaurantRouter = router;

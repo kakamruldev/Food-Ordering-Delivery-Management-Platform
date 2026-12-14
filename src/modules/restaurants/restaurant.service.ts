@@ -1,5 +1,6 @@
-import { pool } from "../../database/db";
-import { CreateRestaurantPayload,RestaurantUpdatePayload } from "./restaurant.interface";
+import { pool } from './../../database/db';
+import { Result } from 'pg';
+import { CreateRestaurantPayload, RestaurantUpdatePayload } from "./restaurant.interface";
 
 const createRestaurantIntoDB = async (
   payload: CreateRestaurantPayload,
@@ -50,7 +51,6 @@ const getRestaurantByIdIntoDB = async (payload: any) => {
   );
   return result.rows[0];
 };
-
 const updateRestaurantIntoDB = async (
   id: string,
   payload: RestaurantUpdatePayload
@@ -107,12 +107,6 @@ const updateRestaurantIntoDB = async (
     client.release();
   }
 };
-
-const restaurantStatusIntoDB =async()=>{
-
-}
-
-
 const deleteRestaurantIntoDB = async (payload: any) => {
   const { id } = payload;
   const result = await pool.query(
@@ -126,6 +120,25 @@ const deleteRestaurantIntoDB = async (payload: any) => {
   console.log(result);
   return result.rows[0];
 };
+const restaurantStatusIntoDB = async (payload: any, id: string) => {
+  const { is_open } = payload
+  if (typeof is_open !== "boolean") {
+    throw new Error("is_open must be a boolean value!");
+  }
+
+  const result = await pool.query(`
+    UPDATE  restaurants
+    SET is_open = COALESCE($1,is_open)
+    WHERE id = $2
+    RETURNING *
+    `, [is_open, id])
+  if (result.rows.length === 0) {
+    throw new Error("Restaurant not found!");
+
+  }
+  return result.rows[0]
+
+}
 
 export const restaurantService = {
   createRestaurantIntoDB,

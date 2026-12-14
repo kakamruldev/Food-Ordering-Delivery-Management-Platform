@@ -101,11 +101,27 @@ const deleteRestaurant = async (req: Request, res: Response) => {
     });
   }
 };
+const restaurantStatus = async(req:Request,res:Response)=>{
+  try {
+    sendResponse(res,{
+      statusCode:200,
+      success:true,
+      message:"Restaurant Status Active!"
+    })
+    
+  } catch (error) {
+    
+  }
+}
+
+
+
 
 export const restaurantController = {
   CreateRestaurant,
   getRestaurant,
   getRestaurantById,
   deleteRestaurant,
-  updateRestaurant
+  updateRestaurant,
+  restaurantStatus
 };

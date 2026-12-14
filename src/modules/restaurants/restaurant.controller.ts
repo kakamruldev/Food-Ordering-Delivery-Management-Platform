@@ -62,16 +62,16 @@ const getRestaurantById = async (req: Request, res: Response) => {
   }
 };
 const updateRestaurant = async (req: Request, res: Response) => {
-  const {id} = req.params
+  const { id } = req.params
   try {
-    const result = await restaurantService.updateRestaurantIntoDB(id as string,req.body)
+    const result = await restaurantService.updateRestaurantIntoDB(id as string, req.body)
     sendResponse(res, {
       statusCode: 200,
       success: true,
       message: "Updated Succesfully!",
       data: result
     })
-  } catch (error:any) {
+  } catch (error: any) {
     sendResponse(res, {
       statusCode: 400,
       success: false,
@@ -101,18 +101,30 @@ const deleteRestaurant = async (req: Request, res: Response) => {
     });
   }
 };
-const restaurantStatus = async(req:Request,res:Response)=>{
+const restaurantStatus = async (req: Request, res: Response) => {
+  const { id } = req.params
   try {
-    sendResponse(res,{
-      statusCode:200,
-      success:true,
-      message:"Restaurant Status Active!"
+    const result = await restaurantService.restaurantStatusIntoDB(req.body, id as string)
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Restaurant Status Active!",
+      data: result
     })
-    
-  } catch (error) {
-    
+
+  } catch (error: any) {
+    const statusCode = error.statusCode ?? 500
+    sendResponse(res, {
+      statusCode: statusCode,
+      success: false,
+      message: "Internal Server Error!",
+      error: error.message
+    })
+
+
   }
 }
+
 
 
 

@@ -50,9 +50,29 @@ const getRestaurantByIdIntoDB = async (payload: any) => {
   );
   return result.rows[0];
 };
-const updateRestaurantIntoDB = async()=>{
+const updateRestaurantIntoDB = async (id: string) => {
+  const client = await pool.connect();
 
-}
+  try {
+    await client.query("BEGIN");
+
+    const result = await client.query(
+      `SELECT * FROM restaurants
+       WHERE id = $1
+       FOR UPDATE`,
+      [id]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
 const deleteRestaurantIntoDB = async (payload: any) => {
   const { id } = payload;
   const result = await pool.query(

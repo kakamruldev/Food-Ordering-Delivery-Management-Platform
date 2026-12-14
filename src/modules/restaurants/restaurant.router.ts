@@ -13,6 +13,8 @@ router.get("/restaurants/:id", restaurantController.getRestaurantById)
 router.patch("/restaurants/:id", auth(USER_ROLE.admin, USER_ROLE.restaurant_owner), restaurantController.updateRestaurant)
 // DELETE /api/v1/restaurants/:id
 router.delete("/restaurants/:id", auth(USER_ROLE.admin, USER_ROLE.restaurant_owner), restaurantController.deleteRestaurant)
+// PATCH /restaurants/:id/status
+router.patch("/restaurants/:id/status", auth(USER_ROLE.restaurant_owner), restaurantController.restaurantStatus)
 
 
 export const restaurantRouter = router;

@@ -108,9 +108,10 @@ const updateRestaurantIntoDB = async (
   }
 };
 
-export default {
-  updateRestaurantIntoDB,
-};
+const restaurantStatusIntoDB =async()=>{
+
+}
+
 
 const deleteRestaurantIntoDB = async (payload: any) => {
   const { id } = payload;
@@ -131,5 +132,6 @@ export const restaurantService = {
   getRestaurantIntoDB,
   getRestaurantByIdIntoDB,
   deleteRestaurantIntoDB,
-  updateRestaurantIntoDB
+  updateRestaurantIntoDB,
+  restaurantStatusIntoDB
 };

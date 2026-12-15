@@ -169,7 +169,7 @@ const restaurantAdminRejectIntoDB = async (payload: any, id: string) => {
   return result.rows[0]
 }
 
-export const restaurantService = {
+export const  restaurantService = {
   createRestaurantIntoDB,
   getRestaurantIntoDB,
   getRestaurantByIdIntoDB,

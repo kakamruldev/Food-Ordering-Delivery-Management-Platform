@@ -1,9 +1,10 @@
 import express, { Application, Request, Response } from "express";
 import { userRouter } from "./modules/users/users.route";
-import { authRouter } from "./modules/auth/auth.router";
-import { restaurantRouter } from "./modules/restaurants/restaurant.router";
-import { addressRouter } from "./modules/address/address.router";
+import { authRouter } from "./modules/auth/auth.route";
+import { restaurantRouter } from "./modules/restaurants/restaurant.route";
+import { addressRouter } from "./modules/address/address.route";
 import { categoryRouter } from "./modules/menu_category/menu_category.route";
+import { cartsItemRoute } from "./modules/cart/item.route";
 const app: Application = express();
 
 
@@ -20,8 +21,9 @@ app.use("/api/v1", userRouter);
 app.use("/api/v1", authRouter)
 app.use("/api/v1", restaurantRouter)
 app.use("/api/v1", addressRouter)
-app.use("/api/v1",authRouter)
-app.use("/api/v1",restaurantRouter)
+app.use("/api/v1", authRouter)
+app.use("/api/v1", restaurantRouter)
 app.use("/api/v1", categoryRouter);
+app.use("/api/v1",cartsItemRoute)
 
 export default app;

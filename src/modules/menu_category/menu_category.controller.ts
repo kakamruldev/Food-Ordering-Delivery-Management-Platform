@@ -102,6 +102,8 @@ const deleteCategory = async (req: Request, res: Response) => {
         })
     }
 }
+
+
 export const categoryController = {
     createCategory,
     getCategoriesByRestaurantId,

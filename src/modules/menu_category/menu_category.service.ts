@@ -61,6 +61,8 @@ const deleteCategoryFromDB = async (id: string) => {
     );
     return result.rows;
 };
+
+
 export const categoryService = {
     createCategoryIntoDB,
     getCategoriesByRestaurantIdFromDB,

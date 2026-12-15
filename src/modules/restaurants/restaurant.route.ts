@@ -1,4 +1,4 @@
-import { USER_ROLE } from './../../types.ts/index';
+import { USER_ROLE } from '../../types.ts/index';
 import Router from "express";
 import { restaurantController } from "./restaurant.controller";
 import auth from "../../middlewares/auth";

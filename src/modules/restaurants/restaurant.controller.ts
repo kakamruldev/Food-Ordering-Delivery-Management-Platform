@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
-import { restaurantRouter } from "./restaurant.router";
+import { restaurantRouter } from "./restaurant.route";
 import { restaurantService } from "./restaurant.service";
 
 const CreateRestaurant = async (req: Request, res: Response) => {

@@ -8,8 +8,9 @@ export const pool = new Pool({
 export const initDB = async () => {
   try {
     // =================== Users ===================
-    (await pool.query(
-      `
+    (
+      await pool.query(
+        `
             CREATE TABLE IF NOT EXISTS users (
             id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
             name VARCHAR(150) NOT NULL,
@@ -22,7 +23,8 @@ export const initDB = async () => {
             updated_at TIMESTAMP DEFAULT NOW()
             )
             `,
-    ),
+      ),
+     
       // =============== Restaurants ===============
       await pool.query(`
         CREATE TABLE IF NOT EXISTS restaurants(
@@ -60,7 +62,34 @@ export const initDB = async () => {
         updated_at TIMESTAMPTZ DEFAULT NOW()
         )
         `),
-      console.log("database connected!"));
+      // ================== Carts ====================
+      await pool.query(`
+    CREATE TABLE IF NOT EXISTS carts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES users(id),
+    restaurant_id UUID NOT NULL REFERENCES restaurants(id),
+    status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'converted', 'abandoned')),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+        `),
+      // ================== Carts Items ====================
+      await pool.query(` 
+      CREATE TABLE IF NOT EXISTS cart_items (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      cart_id UUID NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
+      menu_item_id UUID NULL,
+      quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW(),
+      UNIQUE (cart_id, menu_item_id)
+);
+
+        `),
+
+      console.log("database connected!")
+    );
   } catch (error) {
     console.log(error);
   }

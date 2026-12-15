@@ -42,6 +42,24 @@ export const initDB = async () => {
         updated_at TIMESTAMPTZ DEFAULT NOW()
         )
               `),
+      // ================== Address ==================
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS addresses (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        label VARCHAR(50) NOT NULL,
+        recipient_name VARCHAR(150) NOT NULL,
+        phone VARCHAR(20) NOT NULL,
+        address_line TEXT NOT NULL,
+        city VARCHAR(100) NOT NULL,
+        postal_code VARCHAR(20),
+        latitude NUMERIC(10,7),
+        longitude NUMERIC(10,7),
+        is_default BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+        )
+        `),
       console.log("database connected!"));
   } catch (error) {
     console.log(error);

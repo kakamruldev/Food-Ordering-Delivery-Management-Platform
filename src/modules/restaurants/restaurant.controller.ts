@@ -152,7 +152,7 @@ const restaurantAdminReject = async (req: Request, res: Response) => {
     sendResponse(res, {
       statusCode: 200,
       success: true,
-      message: " Admin Reject",
+      message: " Incomplete restaurant information",
       data: result
     })
 

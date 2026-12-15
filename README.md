@@ -343,6 +343,7 @@ Stores restaurant profiles and business information.
 | address | TEXT | Restaurant address |
 | city | VARCHAR(100) | Restaurant city |
 | is_approved | BOOLEAN | Admin approval status |
+| rejection_reason | TEXT | Admin Comments |
 | is_open | BOOLEAN | Restaurant availability |
 | created_at | TIMESTAMPTZ | Creation time |
 | updated_at | TIMESTAMPTZ | Last update |

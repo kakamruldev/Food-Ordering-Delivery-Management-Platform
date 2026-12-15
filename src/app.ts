@@ -2,6 +2,7 @@ import express, { Application, Request, Response } from "express";
 import { userRouter } from "./modules/users/users.route";
 import { authRouter } from "./modules/auth/auth.router";
 import { restaurantRouter } from "./modules/restaurants/restaurant.router";
+import { categoryRouter } from "./modules/menu_category/menu_category.route";
 const app: Application = express();
 
 
@@ -17,5 +18,6 @@ app.get("/", (req: Request, res: Response) => {
 app.use("/api/v1", userRouter);
 app.use("/api/v1",authRouter)
 app.use("/api/v1",restaurantRouter)
+app.use("/api/v1", categoryRouter);
 
 export default app;

@@ -5,10 +5,10 @@ import { restaurantRouter } from "./modules/restaurants/restaurant.route";
 import { addressRouter } from "./modules/address/address.route";
 import { categoryRouter } from "./modules/menu_category/menu_category.route";
 import { cartsItemRoute } from "./modules/cart/item.route";
+import { paymentRouter } from "./modules/payment/payment.route";
 const app: Application = express();
 
-
-app.use(express.json())
+app.use(express.json());
 app.get("/", (req: Request, res: Response) => {
   console.log("Find Request!");
   res.status(200).json({
@@ -18,12 +18,13 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.use("/api/v1", userRouter);
-app.use("/api/v1", authRouter)
-app.use("/api/v1", restaurantRouter)
-app.use("/api/v1", addressRouter)
-app.use("/api/v1", authRouter)
-app.use("/api/v1", restaurantRouter)
+app.use("/api/v1", authRouter);
+app.use("/api/v1", restaurantRouter);
+app.use("/api/v1", addressRouter);
+app.use("/api/v1", authRouter);
+app.use("/api/v1", restaurantRouter);
 app.use("/api/v1", categoryRouter);
-app.use("/api/v1",cartsItemRoute)
+app.use("/api/v1", cartsItemRoute);
+app.use("/api/v1", paymentRouter);
 
 export default app;

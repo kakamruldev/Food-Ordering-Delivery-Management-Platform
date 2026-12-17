@@ -82,7 +82,6 @@ const updateCategory = async (req: Request, res: Response) => {
         })
     }
 }
-
 const deleteCategory = async (req: Request, res: Response) => {
     try {
         const id = req.params.id as string;

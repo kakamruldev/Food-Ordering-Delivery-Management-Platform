@@ -45,6 +45,7 @@ const updateCategoryIntoDB = async (id: string, payload: ICategory) => {
             description = COALESCE($2, description),
             updated_at = NOW()
         WHERE id=$3
+        RETURNING *
         `,
         [name, description, id]
     );

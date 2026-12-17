@@ -11,4 +11,4 @@ router.get('/menu/:id', itemController.getMenuItemById);
 router.patch('/menu/:id', auth(USER_ROLE.restaurant_owner), itemController.updateMenuItem);
 router.delete('/menu/:id', auth(USER_ROLE.restaurant_owner), itemController.deleteMenuItem);
 
-export const categoryRouter = router;
+export const menuItemRouter = router;

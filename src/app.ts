@@ -6,6 +6,7 @@ import { addressRouter } from "./modules/address/address.route";
 import { categoryRouter } from "./modules/menu_category/menu_category.route";
 import { cartsItemRoute } from "./modules/cart/item.route";
 import { paymentRouter } from "./modules/payment/payment.route";
+import { menuItemRouter } from "./modules/menu_item/menu_item.route";
 const app: Application = express();
 
 app.use(express.json());
@@ -24,6 +25,7 @@ app.use("/api/v1", addressRouter);
 app.use("/api/v1", authRouter);
 app.use("/api/v1", restaurantRouter);
 app.use("/api/v1", categoryRouter);
+app.use("/api/v1", menuItemRouter);
 app.use("/api/v1", cartsItemRoute);
 app.use("/api/v1", paymentRouter);
 

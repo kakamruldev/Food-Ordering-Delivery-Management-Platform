@@ -6,6 +6,7 @@ const createMenuItem = async (req: Request, res: Response) => {
     try {
         const restaurantId = req.params.restaurantId;
         req.body.restaurantId = restaurantId;
+        console.log("req.body:", req.body);
         const result = await categoryService.createMenuItemIntoDB(req.body);
         sendResponse(res, {
             statusCode: 201,
@@ -26,6 +27,7 @@ const createMenuItem = async (req: Request, res: Response) => {
 const getMenuItemsByRestaurantId = async (req: Request, res: Response) => {
     try {
         const restaurantId = req.params.restaurantId as string;
+        console.log("restaurantId:", restaurantId);
         const result = await categoryService.getMenuItemsByRestaurantIdFromDB(restaurantId);
         sendResponse(res, {
             statusCode: 200,

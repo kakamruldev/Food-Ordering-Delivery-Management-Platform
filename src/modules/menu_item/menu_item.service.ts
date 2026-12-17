@@ -4,16 +4,16 @@ import { IMenuItem } from "./menu_item.interface";
 const createMenuItemIntoDB = async (payload: IMenuItem) => {
     const { categoryName, name, description,imageUrl, price, isAvailable, preparationTime, restaurantId } = payload;
     const categoryResult = await pool.query(
-        `SELECT id FROM menu_items WHERE name=$1 AND restaurant_id=$2`,
+        `SELECT id FROM menu_categories WHERE name=$1 AND restaurant_id=$2`,
         [categoryName, restaurantId]
     );
     if(categoryResult.rowCount === 0) {
         throw new Error("Category not found for the given restaurant.");
     }
-    let categoryId = categoryResult.rows[0].id;
+    const categoryId = categoryResult.rows[0].id;
+    console.log("categoryId:", categoryId);
     const result = await pool.query(
-        `
-        INSERT INTO menu_items (categoryId, name, description, imageUrl, price, isAvailable, preparationTime, restaurant_id, created_at, updated_at)
+        `INSERT INTO menu_items (category_id, name, description, image_url, price, is_available, preparation_time, restaurant_id, created_at, updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
         RETURNING *
         `,

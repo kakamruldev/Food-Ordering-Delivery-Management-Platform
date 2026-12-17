@@ -43,7 +43,7 @@ export const initDB = async () => {
               `),
       // ============== menu_categories ============
       await pool.query(`
-    CREATE TABLE IF NOT EXISTS categories (
+    CREATE TABLE IF NOT EXISTS menu_categories (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         restaurant_id UUID NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
         name VARCHAR(100) NOT NULL,

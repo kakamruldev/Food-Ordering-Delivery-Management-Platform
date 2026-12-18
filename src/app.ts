@@ -26,7 +26,7 @@ app.use("/api/v1", authRouter);
 app.use("/api/v1", restaurantRouter);
 app.use("/api/v1", categoryRouter);
 app.use("/api/v1", menuItemRouter);
-app.use("/api/v1", cartsItemRoute);
+app.use("/api/v1/cart", cartsItemRoute);
 app.use("/api/v1", paymentRouter);
 
 export default app;

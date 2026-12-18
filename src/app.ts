@@ -7,6 +7,8 @@ import { categoryRouter } from "./modules/menu_category/menu_category.route";
 import { cartsItemRoute } from "./modules/cart/item.route";
 import { paymentRouter } from "./modules/payment/payment.route";
 import { menuItemRouter } from "./modules/menu_item/menu_item.route";
+import { reviewRouter } from "./modules/review/review.route";
+import { deliveryAgent } from "./modules/delivery_agent/agent.router";
 const app: Application = express();
 
 app.use(express.json());
@@ -28,5 +30,7 @@ app.use("/api/v1", categoryRouter);
 app.use("/api/v1", menuItemRouter);
 app.use("/api/v1/cart", cartsItemRoute);
 app.use("/api/v1", paymentRouter);
+app.use("/api/v1", deliveryAgent);
+app.use("/api/v1", reviewRouter);
 
 export default app;

@@ -1,4 +1,4 @@
-import { stringify } from "node:querystring";
+
 import { pool } from "../../database/db";
 
 const addItemToCartIntoDB = async (payload: any, customerId: String) => {
@@ -30,9 +30,7 @@ const addItemToCartIntoDB = async (payload: any, customerId: String) => {
     `,
     [customerId],
   );
-  //   if (cart.rowCount === 0) {
-  //     throw new Error("not avaliable");
-  //   }
+  
   const newCart = await pool.query(
     `
     INSERT INTO carts

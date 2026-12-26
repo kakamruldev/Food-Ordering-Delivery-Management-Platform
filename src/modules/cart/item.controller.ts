@@ -27,8 +27,6 @@ const addItemToCart = async (req: Request, res: Response) => {
   }
 };
 
-export { addItemToCart };
-
 const getCart = async (req: Request, res: Response) => {
   try {
     const result = await CartService.getCartFromDB(req.user!.id);

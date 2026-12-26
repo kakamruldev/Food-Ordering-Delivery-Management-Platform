@@ -30,9 +30,9 @@ const addItemToCartIntoDB = async (payload: any, customerId: String) => {
     `,
     [customerId],
   );
-//   if (cart.rowCount === 0) {
-//     throw new Error("not avaliable");
-//   }
+  //   if (cart.rowCount === 0) {
+  //     throw new Error("not avaliable");
+  //   }
   const newCart = await pool.query(
     `
     INSERT INTO carts
@@ -137,6 +137,7 @@ const updateCartItemIntoDB = async (
      WHERE customer_id = $1 AND status = 'active'`,
     [customerId],
   );
+  console.log(result.rows[0]);
 
   return result.rows[0];
 };
